@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PENGUATAN UNSUR INTRINSIK DENGAN GAME STORYBOARD</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060913',
+              900: '#0B1120',
+              800: '#111827',
+              700: '#1E293B',
+            },
+            royal: {
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              900: '#4C1D95',
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            },
+            cyan: {
+              400: '#22D3EE',
+              500: '#06B6D4',
+              600: '#0891B2',
+            }
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2.5s infinite',
+            'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 15px rgba(6, 182, 212, 0.35)' },
+              '50%': { boxShadow: '0 0 28px rgba(245, 158, 11, 0.65)' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Sword Art Online (SAO / Aincrad FullDive HUD) Styling */
+    body {
+      background-color: #050a14;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #three-bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: auto;
+    }
+
+    /* SAO Chamfered HUD Panels & Cards */
+    .glass-panel {
+      background: linear-gradient(135deg, rgba(10, 20, 38, 0.84), rgba(6, 13, 26, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(0, 229, 255, 0.08);
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+    }
+
+    .glass-card-3d {
+      background: linear-gradient(145deg, rgba(15, 29, 54, 0.85), rgba(8, 16, 32, 0.92));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.7);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glass-card-3d:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 229, 255, 0.75);
+      box-shadow: 0 18px 38px -10px rgba(0, 229, 255, 0.32);
+    }
+
+    .btn-3d {
+      position: relative;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px) scale(0.99);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+      color: #050a14;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00e5ff 0%, #0284c7 100%);
+      color: #050a14;
+      font-weight: 800;
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.4);
+    }
+
+    .btn-royal {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(0, 229, 255, 0.5);
+    }
+
+    /* SAO HP Bar Trapeze */
+    .sao-hp-bar-frame {
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 13, 26, 0.8);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 229, 255, 0.45);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.8);
+    }
+
+    #three-bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: auto;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 20px 45px -15px rgba(2, 6, 23, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-3d {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.88));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glass-card-3d:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.55);
+      box-shadow: 0 18px 36px -10px rgba(6, 182, 212, 0.25);
+    }
+
+    .btn-3d {
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.38), 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.38), 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #0B1120;
+      box-shadow: 0 5px 0 #92400E, 0 10px 25px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #06B6D4 0%, #0284C7 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #075985, 0 10px 25px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-royal {
+      background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #3B0764, 0 10px 25px rgba(124, 58, 237, 0.35);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 211, 238, 0.7);
+    }
+
+    /* Print Styles for Certificate / Result Report */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      #three-bg-canvas, header, .no-print {
+        display: none !important;
+      }
+      .glass-panel, .glass-card-3d {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 2px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+      .print-dark-text {
+        color: #0F172A !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500 selection:text-navy-950">
+
+  <!-- Interactive 3D WebGL Canvas (Background & 3D Story Scenes) -->
+  <canvas id="three-bg-canvas"></canvas>
+
+  <!-- Floating Toast / Notification System (SAO System Alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation & SAO FullDive Status HUD -->
+  <header id="app-header" class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-cyan-400/40 px-3 sm:px-6 py-2.5 transition-all shadow-[0_6px_30px_rgba(0,229,255,0.12)]">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- SAO Player HP / Level HUD -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('opening')">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-br from-cyan-400 via-sky-500 to-amber-400 p-0.5 shadow-lg flex-shrink-0" style="clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);">
+          <div class="w-full h-full bg-slate-950 flex items-center justify-center">
+            <span class="font-display font-extrabold text-xs sm:text-sm text-cyan-300">LV.09</span>
+          </div>
+        </div>
+        <div class="min-w-[155px] sm:min-w-[215px]">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="hud-student-name" class="text-xs sm:text-sm font-display font-bold tracking-wide text-white truncate max-w-[130px] sm:max-w-[165px]">DETEKTIF SISWA</span>
+            <span class="text-[10px] font-display font-bold px-1.5 py-0.5 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300">AINCRAD IX</span>
+          </div>
+          <!-- Dynamic SAO HP Bar -->
+          <div class="w-full h-3 bg-slate-900 border border-slate-500/70 p-0.5 sao-hp-bar-frame">
+            <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 via-lime-400 to-cyan-300 transition-all duration-500 sao-hp-bar-frame" style="width: 100%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-display text-slate-300 mt-0.5">
+            <span id="hud-hp-text" class="text-emerald-300 font-bold">HP 1000 / 1000</span>
+            <span id="hud-progress-text" class="text-cyan-300 font-bold">SYNC 0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Cardinal System Sync Progress -->
+      <div class="hidden lg:flex items-center gap-4 bg-slate-900/90 px-4 py-1.5 border border-cyan-400/35" style="clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rotate-45 bg-cyan-400 animate-pulse"></span>
+          <span class="text-xs font-display font-bold tracking-wider text-cyan-300">CARDINAL SYSTEM</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-300">Floor Clear:</span>
+          <div class="w-28 h-2 bg-slate-800 overflow-hidden">
+            <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Col/XP Score, Audio, Graphics Quality, Quick Nav -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Col / XP Pill -->
+        <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-400/50 px-2.5 sm:px-3 py-1.5" style="clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);">
+          <span class="text-xs font-display font-extrabold text-amber-400">XP</span>
+          <span id="hud-score" class="text-xs sm:text-sm font-display font-bold text-white">0</span>
+        </div>
+
+        <!-- Graphics Quality Selector -->
+        <select id="graphics-quality-select" onchange="app.setGraphicsQuality(this.value)" title="Kualitas Grafis 3D" class="bg-slate-900/95 text-xs font-semibold text-cyan-200 border border-cyan-500/40 px-2 py-1.5 focus:outline-none focus:border-cyan-400 cursor-pointer">
+          <option value="high">3D: Tinggi</option>
+          <option value="medium" selected>3D: Sedang</option>
+          <option value="low">3D: Hemat</option>
+        </select>
+
+        <!-- Audio Toggle Button -->
+        <button id="btn-audio-toggle" onclick="app.toggleAudio()" title="Aktifkan/Matikan Suara, Efek SAO & Narasi" class="p-2 bg-slate-900/95 border border-cyan-500/40 hover:border-cyan-300 text-cyan-300 transition">
+          <svg id="icon-audio-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+          <svg id="icon-audio-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+          </svg>
+        </button>
+
+        <!-- Home / Floor Map Menu Button -->
+        <button onclick="app.navigate('mission-map')" title="Floor Quest Map & Menu Utama" class="px-3 py-2 bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/60 text-cyan-200 transition flex items-center gap-1.5 text-xs font-display font-bold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+          </svg>
+          <span class="hidden sm:inline">Floor Map</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Viewport Container -->
+  <main id="main-viewport" class="relative z-10 flex-1 flex flex-col justify-center max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Dynamic Screens Rendered Here by App Controller -->
+  </main>
+
+  <!-- Floating SAO Navigation Pixie / Cardinal Assistant ("Yui - Cardinal Navigator") -->
+  <div id="ai-guide-widget" class="fixed bottom-4 left-4 z-40 max-w-xs sm:max-w-sm no-print">
+    <div id="ai-guide-bubble" class="glass-panel p-3.5 mb-2 border-cyan-400/50 shadow-2xl transition-all duration-300 hidden">
+      <div class="flex items-start justify-between gap-2 mb-1">
+        <span class="text-[11px] font-display font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rotate-45 bg-cyan-400 animate-ping"></span>
+          CARDINAL NAVIGATOR (YUI-AI)
+        </span>
+        <button onclick="app.toggleGuideBubble(false)" class="text-slate-400 hover:text-white text-xs font-bold px-1">✕</button>
+      </div>
+      <p id="ai-guide-text" class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+        Link Start berhasil! Klik kristal bukti bercahaya di ruang 3D Aincrad untuk memindai unsur intrinsik cerita!
+      </p>
+    </div>
+    <button onclick="app.toggleGuideBubble()" class="group flex items-center gap-2.5 bg-slate-950/90 hover:bg-slate-900 border border-cyan-400/60 px-3 py-1.5 shadow-[0_0_20px_rgba(0,229,255,0.25)] transition-all animate-float" style="clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);">
+      <div class="w-9 h-9 bg-gradient-to-tr from-cyan-400 via-sky-500 to-amber-400 flex items-center justify-center shadow-inner relative" style="clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);">
+        <span class="text-base">💠</span>
+      </div>
+      <div class="text-left pr-2">
+        <span class="block text-[10px] text-cyan-300 font-display font-bold uppercase leading-none">Cardinal HUD</span>
+        <span class="text-xs font-bold text-white group-hover:text-amber-300 transition">Sistem Bantuan</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- Application Data, 3D Engine & Game Logic -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. CURRICULUM & NARRATIVE DATA (SMP KELAS IX - TEKS NARASI & UNSUR INTRINSIK)
+     * ============================================================================
+     */
+    const INTRINSIC_ELEMENTS = [
+      {
+        id: 'tema',
+        title: '1. Tema',
+        badge: 'Gagasan Pokok',
+        color: 'from-amber-500 to-orange-600',
+        border: 'border-amber-400/40',
+        icon: '💡',
+        definition: 'Ide pokok, gagasan utama, atau dasar cerita yang menjiwai keseluruhan isi teks narasi dari awal hingga akhir.',
+        indicators: [
+          'Dapat disimpulkan setelah membaca/menyaksikan seluruh rangkaian peristiwa cerita.',
+          'Bersifat umum dan abstrak (misalnya: persahabatan, pelestarian literasi, kejujuran, perjuangan).',
+          'Menjadi benang merah yang menghubungkan konflik dan penyelesaian.'
+        ],
+        example: 'Dalam kisah "Misteri Kotak Waktu di Perpustakaan Tua", temanya adalah pelestarian semangat literasi dan pentingnya kerja sama tim dalam memecahkan masalah.'
+      },
+      {
+        id: 'tokoh',
+        title: '2. Tokoh',
+        badge: 'Pelaku Cerita',
+        color: 'from-cyan-500 to-blue-600',
+        border: 'border-cyan-400/40',
+        icon: '🧑‍🎓',
+        definition: 'Individu atau pelaku yang mengalami peristiwa dan menggerakkan alur dalam cerita narasi.',
+        indicators: [
+          'Tokoh Protagonis: Tokoh utama yang mendukung nilai kebaikan dan menjadi pusat simpati pembaca.',
+          'Tokoh Antagonis: Tokoh penentang atau pemicu konflik terhadap tokoh utama.',
+          'Tokoh Tritagonis: Tokoh penengah, pendamai, atau pembantu yang menjembatani konflik.'
+        ],
+        example: 'Raka (protagonis yang tenang dan teliti), Bima (pemicu konflik karena sikap tergesa-gesa), dan Dina (tritagonis yang kritis dan penengah).'
+      },
+      {
+        id: 'penokohan',
+        title: '3. Penokohan (Perwatakan)',
+        badge: 'Watak & Sifat',
+        color: 'from-purple-500 to-indigo-600',
+        border: 'border-purple-400/40',
+        icon: '🎭',
+        definition: 'Cara pengarang menggambarkan dan mengembangkan watak, karakter, atau sifat setiap tokoh dalam cerita.',
+        indicators: [
+          'Teknik Analitik (Langsung): Pengarang menyebutkan sifat tokoh secara eksplisit dalam narasi.',
+          'Teknik Dramatik (Tidak Langsung): Watak tergambar melalui dialog, tindakan/perilaku, pikiran tokoh, reaksi tokoh lain, serta lingkungan sekitar.'
+        ],
+        example: 'Watak Bima yang gegabah ditunjukkan secara dramatik melalui tindakannya yang langsung mencoba mencongkel kotak bersejarah dengan penggaris besi.'
+      },
+      {
+        id: 'alur',
+        title: '4. Alur (Plot)',
+        badge: 'Rangkaian Peristiwa',
+        color: 'from-emerald-500 to-teal-600',
+        border: 'border-emerald-400/40',
+        icon: '📈',
+        definition: 'Rangkaian peristiwa yang disusun berdasarkan hubungan sebab-akibat sehingga membentuk jalinan cerita yang utuh.',
+        indicators: [
+          'Tahapan Alur: 1) Orientasi (pengenalan), 2) Komplikasi (muncul hingga memuncaknya masalah), 3) Klimaks (puncak ketegangan), 4) Resolusi (penyelesaian).',
+          'Jenis Alur: Alur Maju (progresif), Alur Mundur (flashback), dan Alur Campuran.'
+        ],
+        example: 'Cerita menggunakan alur maju: dimulai dari penemuan kotak di perpustakaan senja (orientasi) hingga penyerahan jurnal ke Kepala Sekolah pada pagi hari (resolusi).'
+      },
+      {
+        id: 'latar',
+        title: '5. Latar (Setting)',
+        badge: 'Tempat, Waktu & Suasana',
+        color: 'from-pink-500 to-rose-600',
+        border: 'border-pink-400/40',
+        icon: '🏛️',
+        definition: 'Keterangan mengenai ruang, waktu, dan kondisi emosional/suasana terjadinya peristiwa dalam cerita.',
+        indicators: [
+          'Latar Tempat: Lokasi fisik kejadian (perpustakaan tua, lorong laboratorium, ruang kepala sekolah lama).',
+          'Latar Waktu: Kapan peristiwa terjadi (pukul 16.30 WIB senja, malam gerimis, pagi cerah).',
+          'Latar Suasana: Nuansa batin/situasi (misterius, tegang, haru, penuh semangat).'
+        ],
+        example: 'Adegan 1 berlatar tempat di Perpustakaan Lama SMP Nusantara, pukul 16.30 WIB saat cahaya senja jingga masuk melalui jendela berdebu, dengan suasana hening dan misterius.'
+      },
+      {
+        id: 'sudut-pandang',
+        title: '6. Sudut Pandang (POV)',
+        badge: 'Posisi Pencerita',
+        color: 'from-sky-500 to-cyan-600',
+        border: 'border-sky-400/40',
+        icon: '👁️',
+        definition: 'Posisi atau kedudukan pengarang dalam membawakan kisah dan memandang peristiwa di dalam cerita.',
+        indicators: [
+          'Sudut Pandang Orang Pertama: Menggunakan kata ganti "aku" atau "saya" (Pelaku Utama atau Pelaku Sampingan).',
+          'Sudut Pandang Orang Ketiga: Menggunakan nama tokoh atau kata ganti "ia/dia/mereka" (Serbatahu atau Pengamat).'
+        ],
+        example: 'Narator menyebut nama "Raka", "Dina", dan "Bima" serta mengetahui perasaan cemas di dalam hati Bima—ini merupakan Sudut Pandang Orang Ketiga Serbatahu.'
+      },
+      {
+        id: 'gaya-bahasa',
+        title: '7. Gaya Bahasa (Majas)',
+        badge: 'Keindahan Diksi',
+        color: 'from-fuchsia-500 to-purple-600',
+        border: 'border-fuchsia-400/40',
+        icon: '✒️',
+        definition: 'Penggunaan ragam bahasa, pilihan kata (diksi), dan majas untuk menciptakan efek estetis serta menghidupkan suasana cerita.',
+        indicators: [
+          'Personifikasi: Mengumpamakan benda mati seolah bernyawa ("angin senja berbisik di sela rak buku").',
+          'Simile/Asosiasi: Perbandingan langsung dengan kata bagaikan, seperti, laksana.',
+          'Metafora & Hiperbola: Pemakaian kata kiasan dan ungkapan melebih-lebihkan untuk memperkuat emosi.'
+        ],
+        example: 'Kalimat "Sinar mentari senja menyelinap malu-malu di antara rak kayu yang membisu" menggunakan majas personifikasi.'
+      },
+      {
+        id: 'amanat',
+        title: '8. Amanat',
+        badge: 'Pesan Moral',
+        color: 'from-yellow-400 to-amber-600',
+        border: 'border-yellow-400/40',
+        icon: '🌟',
+        definition: 'Pesan moral, nilai kebaikan, atau pelajaran hidup yang ingin disampaikan pengarang kepada pembaca melalui cerita.',
+        indicators: [
+          'Amanat Tersurat: Disampaikan secara langsung melalui nasihat tokoh atau kalimat narator.',
+          'Amanat Tersirat: Disimpulkan sendiri oleh pembaca dari akibat perbuatan tokoh dan penyelesaian konflik.'
+        ],
+        example: 'Sikap tergesa-gesa dan egois hanya menghambat pemecahan masalah; ketelitian, kesabaran, dan kerja sama akan membuahkan hasil terbaik.'
+      }
+    ];
+
+    /**
+     * 5 CONNECTED 3D STORY SCENES: "MISTERI JAM SAKU DI MENARA PERPUSTAKAAN AINCRAD"
+     */
+    const STORY_SCENES = [
+      {
+        id: 1,
+        sceneNumber: 'Floor 01 • Adegan 1/5',
+        title: 'Senja di Perpustakaan Tua Aincrad',
+        plotStage: 'Orientasi (Pengenalan)',
+        intrinsicFocus: 'Latar & Sudut Pandang',
+        badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
+        settingInfo: {
+          tempat: 'Perpustakaan Lama Akademi Aincrad',
+          waktu: 'Pukul 16.30 WIB (Senja)',
+          suasana: 'Hening, berdebu, dan penuh misteri'
+        },
+        narrativeText: 'Jarum jam menara berdetak pelan menunjukkan pukul 16.30 WIB. Sinar mentari senja berwarna jingga menyelinap malu-malu di antara rak buku kayu tinggi di Perpustakaan Lama Akademi Aincrad. Raka sang pendekar penyelidik bersama Nadia dan Pak Hendra sedang memeriksa arsip naskah klasik kelas IX. Tiba-tiba, mata Raka tertumbuk pada sebuah jam saku kristal berukir lambang kastil melayang di balik ensiklopedia tua.',
+        dialogues: [
+          { speaker: 'Raka', role: 'Protagonis • Black Swordsman', color: 'text-cyan-300', line: '"Lihat ini, Nadia! Jam saku kristal berukir lambang Aincrad 1985. Di bagian belakangnya terukir koordinat menara!"' },
+          { speaker: 'Nadia', role: 'Tritagonis • Knight Partner', color: 'text-rose-300', line: '"Hati-hati, Raka! Suasana perpustakaan sudah sepi menjelang malam. Kita harus menganalisis petunjuknya tanpa merusak artefak ini."' },
+          { speaker: 'Pak Hendra', role: 'Pembina & Penjaga Gerbang', color: 'text-amber-300', line: '"Jam saku itu milik pendiri akademi literasi. Barang siapa memecahkan teka-teki unsurnya akan menemukan warisan terbesar sekolah."' }
+        ],
+        clues3D: [
+          { id: 'clue_clock', name: 'Jam Dinding Menara (16.30 WIB)', hint: 'Menunjukkan Latar Waktu senja hari menjelang sore berakhir.', pos: [-3.2, 2.5, -2.5] },
+          { id: 'clue_box', name: 'Jam Saku Kristal 1985', hint: 'Artefak pemicu cerita yang ditemukan Raka di meja arsip.', pos: [0, 1.15, 0.4] },
+          { id: 'clue_window', name: 'Cahaya Jendela Katedral Senja', hint: 'Menciptakan Latar Suasana klasik, sunyi, dan penuh misteri.', pos: [3.4, 2.2, -2.2] }
+        ],
+        challenge: {
+          type: 'multi-step',
+          instruction: 'Pindai Latar & Sudut Pandang pada Adegan 1 berdasarkan bukti kristal 3D yang telah kamu saksikan!',
+          questions: [
+            {
+              q: 'Berdasarkan dialog dan narasi Adegan 1, manakah kombinasi Latar Tempat, Latar Waktu, dan Latar Suasana yang paling tepat?',
+              options: [
+                'Ruang Arsip Bawah Tanah – Malam hari – Mencekam dan panik',
+                'Perpustakaan Lama Akademi Aincrad – Pukul 16.30 WIB (Senja) – Hening dan penuh misteri',
+                'Alun-Alun Kota Awal – Pagi hari cerah – Ramai dan meriah',
+                'Menara Jam Utama – Tengah malam – Gaduh dan menegangkan'
+              ],
+              correct: 1,
+              explanation: 'Quest Clear! Narasi menyebutkan lokasi "Perpustakaan Lama Akademi Aincrad", waktu "pukul 16.30 WIB" dengan sinar senja jingga, serta suasana sepi dan penuh tanda tanya (misterius).',
+              hint: 'Perhatikan jam menara pada kristal bukti 3D dan kalimat pertama narasi.'
+            },
+            {
+              q: 'Perhatikan kutipan narasi: "Sinar mentari senja berwarna jingga menyelinap malu-malu di antara rak buku kayu tinggi... Raka sang pendekar penyelidik bersama Nadia dan Pak Hendra sedang memeriksa arsip." Sudut pandang dan majas yang tampak adalah...',
+              options: [
+                'Orang Pertama Pelaku Utama dan Majas Hiperbola',
+                'Orang Ketiga Serbatahu dan Majas Personifikasi',
+                'Orang Pertama Pelaku Sampingan dan Majas Metafora',
+                'Orang Ketiga Pengamat dan Majas Ironi'
+              ],
+              correct: 1,
+              explanation: 'Analisis Akurat! Pengarang menyebut nama tokoh ("Raka, Nadia, dan Pak Hendra") sehingga menggunakan Sudut Pandang Orang Ketiga, serta mengumpamakan sinar mentari "menyelinap malu-malu" layaknya manusia (Majas Personifikasi).',
+              hint: 'Apakah narator menggunakan kata "aku" atau menyebut nama tokoh? Lalu perhatikan sifat manusia pada "mentari".'
+            }
+          ]
+        }
+      },
+      {
+        id: 2,
+        sceneNumber: 'Floor 02 • Adegan 2/5',
+        title: 'Kode Rahasia di Balik Peta Aincrad',
+        plotStage: 'Awal Konflik (Inciting Incident)',
+        intrinsicFocus: 'Tokoh & Penokohan',
+        badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+        settingInfo: {
+          tempat: 'Meja Strategi Perpustakaan',
+          waktu: 'Pukul 17.00 WIB',
+          suasana: 'Serius dan penuh konsentrasi'
+        },
+        narrativeText: 'Di meja strategi perpustakaan, Raka mengamati ukiran kompas pada jam saku dengan penuh ketelitian tanpa tergesa-gesa. Sementara itu, Nadia membentangkan peta cetak biru menara Aincrad dan mencocokkan simbol bintang pada tutup jam. Pak Hendra menguji kesiapan mereka dengan peringatan bahwa pintu ruang arsip hanya terbuka bagi penyelidik yang sabar.',
+        dialogues: [
+          { speaker: 'Raka', role: 'Teliti & Tenang', color: 'text-cyan-300', line: '"Kita tidak boleh membuka segel kristal ini secara paksa. Jika ukiran kodenya tergores, koordinat menara akan hilang selamanya."' },
+          { speaker: 'Nadia', role: 'Cerdas & Cekatan', color: 'text-rose-300', line: '"Aku menemukannya, Raka! Simbol bintang kembar pada jam saku ini sejajar dengan Ruang Arsip Rahasia di lantai tiga!"' },
+          { speaker: 'Pak Hendra', role: 'Tegas & Bijaksana', color: 'text-amber-300', line: '"Ketelitian dan kerja sama kalian mengagumkan. Bersiaplah, lorong menuju lantai tiga tidak mudah dilalui."' }
+        ],
+        clues3D: [
+          { id: 'clue_ruler', name: 'Pedang & Sarung Tangan Raka', hint: 'Bukti dramatik ketenangan Raka yang menahan diri dari tindakan gegabah.', pos: [-1.8, 1.2, 0.6] },
+          { id: 'clue_map', name: 'Peta Cetak Biru Menara 1985', hint: 'Menunjukkan kecerdasan Nadia dalam memetakan simbol.', pos: [1.6, 1.15, 0.5] },
+          { id: 'clue_symbol', name: 'Ukiran Bintang Kembar', hint: 'Petunjuk menuju lokasi berikutnya: Ruang Arsip Rahasia.', pos: [0, 1.3, -0.3] }
+        ],
+        challenge: {
+          type: 'character-match',
+          instruction: 'Identifikasi Tokoh & Penokohan berdasarkan tindakan dan dialog pada Adegan 2!',
+          questions: [
+            {
+              q: 'Watak tokoh Raka yang teliti, sabar, dan penuh perhitungan digambarkan pengarang melalui teknik...',
+              options: [
+                'Analitik langsung oleh penulis tanpa dialog',
+                'Dramatik melalui dialog Raka yang menolak membuka segel secara paksa demi menjaga keutuhan kode',
+                'Latar tempat meja strategi yang luas',
+                'Konflik fisik antar-tokoh di ruang kepala sekolah'
+              ],
+              correct: 1,
+              explanation: 'Benar! Teknik dramatik menggambarkan watak tokoh secara tidak langsung melalui dialog, keputusan, dan perilaku tokoh tersebut.',
+              hint: 'Ingat perbedaan teknik analitik (disebutkan langsung) dan dramatik (ditunjukkan lewat ucapan/perbuatan).'
+            },
+            {
+              q: 'Peran tokoh Nadia yang sigap membantu Raka memecahkan peta simbol sehingga jalan keluar terbuka menunjukkan kedudukan Nadia sebagai tokoh...',
+              options: [
+                'Antagonis utama',
+                'Tritagonis (pendamping dan pembantu penyelesaian masalah)',
+                'Tokoh figuran tanpa pengaruh alur',
+                'Narator sudut pandang pertama'
+              ],
+              correct: 1,
+              explanation: 'Tepat! Tokoh tritagonis berperan sebagai rekan pendamping atau penengah yang membantu tokoh protagonis menyelesaikan misi.',
+              hint: 'Tokoh pendamping yang membantu protagonis memecahkan persoalan disebut...'
+            }
+          ]
+        }
+      },
+      {
+        id: 3,
+        sceneNumber: 'Floor 03 • Adegan 3/5',
+        title: 'Ujian di Lorong Ruang Arsip',
+        plotStage: 'Komplikasi (Peningkatan Konflik)',
+        intrinsicFocus: 'Alur (Komplikasi) & Konflik Batin',
+        badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+        settingInfo: {
+          tempat: 'Lorong Ruang Arsip Rahasia',
+          waktu: 'Pukul 18.15 WIB (Malam Berkabut)',
+          suasana: 'Tegang, sunyi, dan menguji mental'
+        },
+        narrativeText: 'Kabut malam mulai menyelimuti balkon luar menara saat cahaya kristal lorong berkedip-kedip redup. Di depan gerbang Ruang Arsip Rahasia, muncul teka-teki kunci tiga tuas yang jika salah diputar akan mengunci pintu hingga esok pagi. Raka sempat dilanda keraguan batin karena waktu hampir habis, namun Nadia segera menguatkan semangatnya.',
+        dialogues: [
+          { speaker: 'Raka', role: 'Bimbang namun Bertanggung Jawab', color: 'text-cyan-300', line: '"Tinggal satu kesempatan memutar tuas kristal ini. Dalam hati aku khawatir jika hitunganku meleset..."' },
+          { speaker: 'Nadia', role: 'Optimis & Mendukung', color: 'text-rose-300', line: '"Percayalah pada analisis kita, Raka! Cocokkan urutan tuas dengan tahapan alur yang tertulis di jam saku!"' },
+          { speaker: 'Pak Hendra', role: 'Penguji', color: 'text-amber-300', line: '"Ingatlah, setiap peristiwa memiliki hubungan sebab-akibat. Susunlah dari awal hingga akhir!"' }
+        ],
+        clues3D: [
+          { id: 'clue_lamp', name: 'Kristal Penerang Berkedip', hint: 'Memperkuat Latar Suasana tegang pada tahap Komplikasi alur.', pos: [0, 3.1, -1.5] },
+          { id: 'clue_note', name: 'Prasasti Tiga Tuas Kunci', hint: 'Petunjuk urutan alur maju untuk membuka gerbang arsip.', pos: [2.2, 1.4, -0.8] },
+          { id: 'clue_rain', name: 'Jendela Kabut Malam', hint: 'Menandai perubahan Latar Waktu menuju malam hari.', pos: [-2.8, 2.0, -1.8] }
+        ],
+        challenge: {
+          type: 'plot-analysis',
+          instruction: 'Analisis tahapan Alur (Plot) dan jenis konflik pada Adegan 3!',
+          questions: [
+            {
+              q: 'Peristiwa meningkatnya ketegangan di depan gerbang Ruang Arsip saat cahaya kristal berkedip dan waktu hampir habis termasuk struktur alur bagian...',
+              options: [
+                'Orientasi (Pengenalan latar)',
+                'Komplikasi (Muncul dan meningkatnya masalah/ketegangan)',
+                'Resolusi (Penyelesaian akhir)',
+                'Koda (Penutup)'
+              ],
+              correct: 1,
+              explanation: 'Sangat tepat! Tahap komplikasi ditandai dengan muncul dan memuncaknya tantangan maupun konflik yang menguji tokoh.',
+              hint: 'Tahap ketika masalah semakin rumit dan ketegangan meningkat disebut...'
+            },
+            {
+              q: 'Konflik batin yang dialami tokoh Raka dalam Adegan 3 adalah...',
+              options: [
+                'Raka berselisih paham dengan Pak Hendra mengenai pembagian hadiah',
+                'Raka merasa cemas dan ragu dalam hatinya apabila perhitungan kuncinya meleset di detik terakhir',
+                'Raka ingin meninggalkan Nadia sendirian di lorong arsip',
+                'Raka marah karena lampu lorong terlalu terang'
+              ],
+              correct: 1,
+              explanation: 'Analisis tajam! Konflik batin adalah pergulatan perasaan di dalam diri tokoh sendiri (keraguan dan kecemasan Raka sebelum dikuatkan oleh Nadia).',
+              hint: 'Perhatikan dialog Raka tentang apa yang ia rasakan di dalam hatinya.'
+            }
+          ]
+        }
+      },
+      {
+        id: 4,
+        sceneNumber: 'Floor 04 • Adegan 4/5',
+        title: 'Kebenaran di Menara Jam Kristal',
+        plotStage: 'Klimaks (Puncak Cerita)',
+        intrinsicFocus: 'Tema & Bukti Tekstual',
+        badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+        settingInfo: {
+          tempat: 'Puncak Menara Jam Kristal',
+          waktu: 'Pukul 18.45 WIB',
+          suasana: 'Khidmat, menakjubkan, dan mengharukan'
+        },
+        narrativeText: 'Gerbang Ruang Arsip terbuka lebar menuju Puncak Menara Jam Kristal. Ketika jam saku diletakkan di altar tengah, cahaya biru keemasan memancar dan memunculkan hologram Kitab Sejarah Literasi Aincrad 1985. Di dalamnya tersimpan catatan perjuangan para siswa angkatan pertama yang membangun perpustakaan dari koleksi buku pribadi mereka.',
+        dialogues: [
+          { speaker: 'Raka', role: 'Terharu', color: 'text-cyan-300', line: '"Jadi inilah harta karun sesungguhnya—bukan senjata legendaris, melainkan warisan ilmu dan semangat membaca!"' },
+          { speaker: 'Nadia', role: 'Terinspirasi', color: 'text-rose-300', line: '"Baca prasasti cahayanya, Raka: \'Ilmu dan literasi adalah pedang sejati yang menerangi masa depan generasi penerus.\'"' },
+          { speaker: 'Pak Hendra', role: 'Bangga', color: 'text-amber-300', line: '"Kalian telah mencapai puncak menara dengan kecerdasan dan ketulusan hati."' }
+        ],
+        clues3D: [
+          { id: 'clue_key', name: 'Altar Jam Saku Kristal', hint: 'Pusat pembuka hologram kitab sejarah di puncak menara.', pos: [-2.4, 1.9, -1.6] },
+          { id: 'clue_journal', name: 'Kitab Hologram Literasi 1985', hint: 'Bukti utama Tema cerita: pelestarian budaya literasi dan ilmu pengetahuan.', pos: [0, 1.25, 0.3] },
+          { id: 'clue_photo', name: 'Arsip Perjuangan Siswa Pendiri', hint: 'Menunjukkan gotong royong membangun perpustakaan sekolah.', pos: [1.8, 1.2, 0.5] }
+        ],
+        challenge: {
+          type: 'theme-evidence',
+          instruction: 'Tentukan Tema utama cerita dan bukti tekstual pendukungnya pada puncak cerita (Klimaks) ini!',
+          questions: [
+            {
+              q: 'Berdasarkan puncak peristiwa terbukanya hologram Kitab Sejarah pada Adegan 4, apakah Tema utama dari keseluruhan cerita?',
+              options: [
+                'Perburuan pedang terkuat untuk mengalahkan monster di kastil',
+                'Pelestarian semangat literasi, ilmu pengetahuan, dan kerja sama dalam memecahkan misteri',
+                'Persaingan individu demi mendapatkan nilai tertinggi',
+                'Misteri hilangnya jam dinding di ruang kelas'
+              ],
+              correct: 1,
+              explanation: 'Sempurna! Tema adalah gagasan pokok yang menjiwai seluruh cerita: terungkapnya warisan literasi 1985 berkat ketelitian dan kolaborasi Raka serta Nadia.',
+              hint: 'Perhatikan isi kitab hologram yang muncul di puncak menara.'
+            },
+            {
+              q: 'Manakah kutipan dialog yang menjadi bukti tekstual paling kuat untuk tema tersebut?',
+              options: [
+                '"Kabut malam mulai menyelimuti balkon luar menara."',
+                '"Ilmu dan literasi adalah pedang sejati yang menerangi masa depan generasi penerus."',
+                '"Tinggal satu kesempatan memutar tuas kristal ini."',
+                '"Jarum jam menara berdetak pelan menunjukkan pukul 16.30 WIB."'
+              ],
+              correct: 1,
+              explanation: 'Benar! Kutipan tersebut merangkum gagasan pokok cerita mengenai pentingnya ilmu pengetahuan dan budaya baca bagi generasi penerus.',
+              hint: 'Pilih kutipan yang memuat pesan inti tentang ilmu dan literasi.'
+            }
+          ]
+        }
+      },
+      {
+        id: 5,
+        sceneNumber: 'Floor 05 • Adegan 5/5',
+        title: 'Ikrar di Alun-Alun Akademi',
+        plotStage: 'Resolusi (Penyelesaian)',
+        intrinsicFocus: 'Amanat (Pesan Moral)',
+        badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+        settingInfo: {
+          tempat: 'Alun-Alun Utama Akademi Aincrad',
+          waktu: 'Pukul 07.30 WIB (Pagi Cerah)',
+          suasana: 'Cerah, penuh harapan, dan membanggakan'
+        },
+        narrativeText: 'Keesokan paginya, langit biru cerah menaungi Alun-Alun Utama Akademi Aincrad. Di hadapan seluruh siswa kelas IX, Raka dan Nadia menyerahkan Kitab Sejarah Literasi 1985 untuk diabadikan di aula utama. Mereka mengikrarkan gerakan "Satu Hari Satu Bab" agar semangat membaca terus menyala di hati setiap pelajar.',
+        dialogues: [
+          { speaker: 'Pak Hendra', role: 'Apresiasi', color: 'text-amber-300', line: '"Selamat atas keberhasilan misi kalian! Ketelitian, kesabaran, dan kekompakan adalah kunci menaklukkan setiap tantangan."' },
+          { speaker: 'Raka', role: 'Bertekad', color: 'text-cyan-300', line: '"Kami belajar bahwa sikap tergesa-gesa hanya membawa kegagalan, sedangkan kerja sama dan ilmu membuka setiap pintu."' },
+          { speaker: 'Nadia', role: 'Optimis', color: 'text-rose-300', line: '"Mari kita jaga nyala literasi Akademi Aincrad bersama-sama!"' }
+        ],
+        clues3D: [
+          { id: 'clue_trophy', name: 'Monumen Kehormatan Literasi', hint: 'Simbol penyelesaian konflik (Resolusi) yang harmonis.', pos: [0, 1.4, -0.4] },
+          { id: 'clue_books', name: 'Kristal Gerakan Satu Hari Satu Bab', hint: 'Wujud nyata penerapan amanat cerita di kehidupan sekolah.', pos: [-2.2, 1.2, 0.4] },
+          { id: 'clue_sun', name: 'Langit Pagi Aincrad Cerah', hint: 'Kontras dengan malam berkabut sebelumnya, menandai resolusi sukses.', pos: [2.5, 2.8, -2.0] }
+        ],
+        challenge: {
+          type: 'amanat-check',
+          instruction: 'Simpulkan Amanat (Pesan Moral) berdasarkan penyelesaian konflik (Resolusi) pada Adegan 5!',
+          questions: [
+            {
+              q: 'Amanat utama yang dapat dipetik siswa SMP kelas IX dari keseluruhan kisah tersebut adalah...',
+              options: [
+                'Kita harus mengutamakan kecepatan tanpa memedulikan ketelitian saat bekerja',
+                'Dalam menghadapi setiap tantangan, ketelitian, kesabaran, dan kerja sama jauh lebih bermakna daripada sikap tergesa-gesa',
+                'Warisan sejarah sebaiknya disimpan rapat tanpa dibagikan kepada teman',
+                'Bekerja sendiri selalu lebih unggul dibandingkan berkolaborasi'
+              ],
+              correct: 1,
+              explanation: 'Floor Clear! Amanat cerita tercermin jelas dari dialog Raka dan Pak Hendra mengenai pentingnya ketelitian, kesabaran, dan kolaborasi.',
+              hint: 'Perhatikan refleksi yang diucapkan Raka di hadapan seluruh siswa.'
+            },
+            {
+              q: 'Perubahan latar waktu dan suasana dari malam berkabut yang tegang (Adegan 3) menjadi pagi cerah yang penuh harapan (Adegan 5) berfungsi menegaskan tahapan alur...',
+              options: [
+                'Orientasi awal cerita',
+                'Komplikasi yang semakin rumit',
+                'Resolusi (penyelesaian cerita secara tuntas dan harmonis)',
+                'Alur mundur ke masa lalu'
+              ],
+              correct: 2,
+              explanation: 'Tepat sekali! Latar suasana cerah pada akhir kisah memperkuat tahapan resolusi bahwa seluruh persoalan telah terselesaikan dengan baik.',
+              hint: 'Tahapan akhir struktur alur setelah klimaks disebut...'
+            }
+          ]
+        }
+      }
+    ];
+
+    /**
+     * FINAL EVALUATION EXAM (10 HOTS QUESTIONS COVERING ALL 8 INTRINSIC ELEMENTS)
+     */
+    const FINAL_EXAM_QUESTIONS = [
+      {
+        element: 'Tema',
+        question: 'Sebuah cerpen mengisahkan perjuangan seorang siswi SMP dari keluarga sederhana yang menyisihkan uang sakunya untuk membeli buku bekas dan mendirikan sudut baca di kampungnya hingga anak-anak sekitar gemar membaca. Tema yang paling tepat untuk cerita tersebut adalah...',
+        options: [
+          'Keindahan alam pedesaan pada waktu pagi hari',
+          'Kepedulian sosial dan perjuangan menumbuhkan minat baca',
+          'Persaingan meraih peringkat pertama di sekolah',
+          'Kesulitan ekonomi yang membuat seseorang putus asa'
+        ],
+        correct: 1,
+        explanation: 'Tema merupakan gagasan pokok yang menjiwai seluruh cerita, yakni kepedulian dan perjuangan menumbuhkan budaya literasi.'
+      },
+      {
+        element: 'Tokoh',
+        question: 'Dalam cerita "Misteri Kotak Waktu di Perpustakaan Tua", Raka berperan sebagai tokoh utama yang bijaksana dan menjadi pusat simpati pembaca, sedangkan Dina berperan sebagai penengah saat Bima bersitegang dengan Raka. Berdasarkan perannya, Dina disebut tokoh...',
+        options: ['Protagonis', 'Antagonis', 'Tritagonis', 'Figuran'],
+        correct: 2,
+        explanation: 'Tokoh tritagonis adalah tokoh penengah atau pendamai yang membantu menjembatani ketegangan antara tokoh protagonis dan pemicu konflik.'
+      },
+      {
+        element: 'Penokohan',
+        question: 'Bacalah kutipan berikut: "Tanpa banyak bicara, Nadia segera memungut buku-buku milik adik kelas yang terjatuh di koridor, merapikannya, lalu mengembalikannya sambil tersenyum ramah." Teknik penggambaran watak Nadia dalam kutipan tersebut adalah...',
+        options: [
+          'Teknik analitik karena sifat Nadia disebutkan secara langsung',
+          'Teknik dramatik melalui tindakan dan perilaku tokoh',
+          'Teknik dramatik melalui gambaran latar tempat koridor',
+          'Teknik analitik melalui dialog antartokoh lain'
+        ],
+        correct: 1,
+        explanation: 'Pengarang tidak menuliskan kata "Nadia adalah anak yang ramah dan penolong", melainkan memperlihatkannya lewat tindakan nyata memungut buku dan tersenyum (teknik dramatik).'
+      },
+      {
+        element: 'Alur (Plot)',
+        question: 'Perhatikan urutan peristiwa berikut: (1) Raka menemukan kotak kayu berukir di perpustakaan. (2) Bima panik di lorong lab dan menyalahkan Raka. (3) Kunci ditemukan dan isi jurnal 1985 terungkap. (4) Mereka menyerahkan jurnal kepada Kepala Sekolah. Tahapan klimaks ditunjukkan oleh nomor...',
+        options: ['(1)', '(2)', '(3)', '(4)'],
+        correct: 2,
+        explanation: 'Nomor (3) adalah klimaks (puncak cerita), yaitu momen terbukanya kotak waktu yang menjawab seluruh misteri sekaligus mengubah sikap Bima.'
+      },
+      {
+        element: 'Alur (Jenis)',
+        question: 'Sebuah novel dibuka dengan adegan seorang penulis terkenal sedang menerima penghargaan sastra, kemudian ia teringat masa kecilnya sepuluh tahun lalu saat pertama kali belajar menulis di buku tulis lusuh. Jenis alur yang digunakan pengarang adalah...',
+        options: ['Alur maju (progresif)', 'Alur mundur (sorot balik/flashback)', 'Alur melingkar tanpa konflik', 'Alur datar'],
+        correct: 1,
+        explanation: 'Cerita bergerak dari masa kini kembali ke masa lalu (kenangan 10 tahun lalu), sehingga menggunakan alur mundur (flashback).'
+      },
+      {
+        element: 'Latar (Setting)',
+        question: 'Bacalah kutipan: "Suara detak jam dinding terdengar nyaring di ruang ujian yang sunyi. Keringat dingin membasahi pelipis Ardi saat melihat sisa waktu tinggal lima menit lagi." Latar suasana yang tergambar pada kutipan tersebut adalah...',
+        options: [
+          'Santai dan penuh kegembiraan',
+          'Tegang dan penuh kecemasan',
+          'Haru dan menyedihkan',
+          'Ramai dan gaduh'
+        ],
+        correct: 1,
+        explanation: 'Ungkapan "ruang ujian yang sunyi", "keringat dingin", dan "sisa waktu tinggal lima menit" membangun latar suasana yang tegang dan cemas.'
+      },
+      {
+        element: 'Sudut Pandang',
+        question: 'Cermati kutipan: "Aku berdiri mematung di depan gerbang sekolah. Dalam hati, aku bertanya-tanya apakah keputusan untuk meminta maaf kepada sahabatku adalah langkah yang tepat." Sudut pandang yang digunakan pada kutipan tersebut adalah...',
+        options: [
+          'Orang pertama pelaku utama',
+          'Orang pertama pelaku sampingan',
+          'Orang ketiga serbatahu',
+          'Orang ketiga pengamat'
+        ],
+        correct: 0,
+        explanation: 'Penggunaan kata ganti "aku" yang mengalami langsung peristiwa dan gejolak batin merupakan ciri sudut pandang orang pertama pelaku utama.'
+      },
+      {
+        element: 'Sudut Pandang',
+        question: 'Jika pengarang menggunakan kata ganti "dia" atau nama tokoh, serta mampu menceritakan isi pikiran dan perasaan terdalam dari semua tokoh di dalam cerita, sudut pandang tersebut dinamakan...',
+        options: [
+          'Orang pertama pelaku utama',
+          'Orang ketiga pengamat terbatas',
+          'Orang ketiga serbatahu',
+          'Orang kedua tunggal'
+        ],
+        correct: 2,
+        explanation: 'Sudut pandang orang ketiga serbatahu (omniscient) menempatkan narator di luar cerita namun mengetahui seluruh pikiran, perasaan, dan rahasia setiap tokoh.'
+      },
+      {
+        element: 'Gaya Bahasa',
+        question: 'Perhatikan kalimat: "Angin malam berbisik lirih di sela-sela dedaunan bambu, seolah ikut merasakan kesedihan yang menyelimuti hati Tari." Majas yang dominan dalam kalimat tersebut adalah...',
+        options: ['Personifikasi', 'Metafora', 'Hiperbola', 'Ironi'],
+        correct: 0,
+        explanation: 'Benda mati ("angin malam") diberi sifat layaknya manusia ("berbisik lirih" dan "merasakan kesedihan"), yang merupakan ciri majas personifikasi.'
+      },
+      {
+        element: 'Amanat',
+        question: 'Dalam sebuah kisah, tokoh Andi menyontek saat ulangan demi mendapat nilai tinggi, namun akhirnya ia merasa gelisah dan mengakui perbuatannya kepada guru sehingga ia justru dihargai karena kejujurannya. Amanat yang sesuai dengan cerita tersebut adalah...',
+        options: [
+          'Nilai tinggi adalah satu-satunya ukuran keberhasilan siswa di sekolah',
+          'Kejujuran dan keberanian mengakui kesalahan jauh lebih berharga daripada hasil yang diperoleh secara curang',
+          'Kita tidak perlu belajar giat asalkan berani mengakui kesalahan',
+          'Setiap kesalahan sebaiknya disembunyikan agar tidak dimarahi guru'
+        ],
+        correct: 1,
+        explanation: 'Amanat yang tepat selalu selaras dengan nilai moral positif yang ditunjukkan melalui penyelesaian konflik tokoh dalam cerita.'
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. SYNTHESIZED SAO MENU CHIME & INDONESIAN TTS ENGINE (ZERO EXTERNAL URLS)
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+        this.bgmInterval = null;
+        this.isSpeaking = false;
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.2, volume = 0.12, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.initContext();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+
+      // Signature Sword Art Online Metallic-Crystal Menu Chime
+      playClick() {
+        this.playTone(1318.51, 'sine', 0.07, 0.09, 0);     // E6 crystalline ping
+        this.playTone(1760.00, 'triangle', 0.12, 0.08, 0.03); // A6 metallic shimmer
+      }
+
+      // SAO Item / Crystal Scan Chime
+      playClueFound() {
+        this.playTone(1046.50, 'sine', 0.12, 0.12, 0);
+        this.playTone(1318.51, 'sine', 0.12, 0.12, 0.06);
+        this.playTone(1567.98, 'sine', 0.14, 0.12, 0.12);
+        this.playTone(2093.00, 'triangle', 0.28, 0.14, 0.18);
+      }
+
+      // SAO "QUEST CLEAR" Fanfare Chime
+      playSuccess() {
+        this.playTone(880.00, 'triangle', 0.14, 0.14, 0);
+        this.playTone(1108.73, 'triangle', 0.14, 0.14, 0.08);
+        this.playTone(1318.51, 'triangle', 0.14, 0.14, 0.16);
+        this.playTone(1760.00, 'sine', 0.42, 0.18, 0.24);
+      }
+
+      // SAO Warning / HP Drop Alert
+      playError() {
+        this.playTone(320, 'sawtooth', 0.14, 0.11, 0);
+        this.playTone(240, 'sawtooth', 0.24, 0.11, 0.10);
+      }
+
+      speakIndonesian(text, onEndCallback = null) {
+        this.stopSpeech();
+        if (!this.enabled || !('speechSynthesis' in window)) {
+          if (onEndCallback) onEndCallback();
+          return;
+        }
+        try {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'id-ID';
+          utterance.rate = 0.98;
+          utterance.pitch = 1.03;
+
+          const voices = window.speechSynthesis.getVoices();
+          const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('id'));
+          if (idVoice) utterance.voice = idVoice;
+
+          this.isSpeaking = true;
+          utterance.onend = () => {
+            this.isSpeaking = false;
+            if (onEndCallback) onEndCallback();
+          };
+          utterance.onerror = () => {
+            this.isSpeaking = false;
+            if (onEndCallback) onEndCallback();
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          this.isSpeaking = false;
+        }
+      }
+
+      stopSpeech() {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        this.isSpeaking = false;
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (!this.enabled) {
+          this.stopSpeech();
+        } else {
+          this.playClick();
+        }
+        return this.enabled;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. THREE.JS 3D CINEMATIC ENGINE (REALISTIC HUMAN ANATOMY & AINCRAD WORLD)
+     * ============================================================================
+     */
+    class Scene3DEngine {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: false });
+        
+        this.quality = 'medium';
+        this.clock = new THREE.Clock();
+        this.isPaused = false;
+        this.currentMode = 'hub'; // 'hub' or 'story'
+        this.activeSceneId = 1;
+        this.cameraPreset = 'wide';
+        
+        // Interactive raycaster for 3D clues
+        this.raycaster = new THREE.Raycaster();
+        this.mouse = new THREE.Vector2();
+        this.clueMeshes = [];
+        this.characters = {};
+        this.aiDrone = null;
+        this.particles = null;
+        this.aincradCastle = null;
+        this.stageGroup = new THREE.Group();
+        this.scene.add(this.stageGroup);
+
+        // Orbit / Drag Camera Control
+        this.isDragging = false;
+        this.prevMouse = { x: 0, y: 0 };
+        this.camSpherical = { theta: 0, phi: 1.28, radius: 7.6 };
+        this.targetLookAt = new THREE.Vector3(0, 1.25, 0);
+
+        this.init();
+      }
+
+      init() {
+        this.scene.background = new THREE.Color(0x050a14);
+        this.scene.fog = new THREE.FogExp2(0x050a14, 0.032);
+
+        this.applyQualitySettings('medium');
+        this.setupLights();
+        this.createParticles(320);
+        this.createAIDrone();
+        this.buildHubWorld();
+        this.bindEvents();
+        this.animate();
+      }
+
+      applyQualitySettings(quality) {
+        this.quality = quality;
+        const dpr = window.devicePixelRatio || 1;
+        if (quality === 'high') {
+          this.renderer.setPixelRatio(Math.min(dpr, 2));
+          this.renderer.shadowMap.enabled = true;
+          this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        } else if (quality === 'medium') {
+          this.renderer.setPixelRatio(Math.min(dpr, 1.5));
+          this.renderer.shadowMap.enabled = true;
+          this.renderer.shadowMap.type = THREE.BasicShadowMap;
+        } else {
+          this.renderer.setPixelRatio(1);
+          this.renderer.shadowMap.enabled = false;
+        }
+        this.onResize();
+      }
+
+      setupLights() {
+        this.ambientLight = new THREE.AmbientLight(0x38bdf8, 0.72);
+        this.scene.add(this.ambientLight);
+
+        this.keyLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
+        this.keyLight.position.set(5, 9, 6);
+        this.keyLight.castShadow = true;
+        this.keyLight.shadow.mapSize.width = 1024;
+        this.keyLight.shadow.mapSize.height = 1024;
+        this.scene.add(this.keyLight);
+
+        this.rimLight = new THREE.PointLight(0x00e5ff, 1.5, 24);
+        this.rimLight.position.set(-4, 4, -3);
+        this.scene.add(this.rimLight);
+      }
+
+      createParticles(count) {
+        if (this.particles) this.scene.remove(this.particles);
+        const geo = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        // SAO Aincrad Crystal Shards Palette (Cyan, Silver-White, Amber Gold)
+        const palette = [new THREE.Color(0x00e5ff), new THREE.Color(0xf8fafc), new THREE.Color(0xf59e0b)];
+
+        for (let i = 0; i < count; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 30;
+          positions[i * 3 + 1] = Math.random() * 15 - 2;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 26;
+          const c = palette[i % palette.length];
+          colors[i * 3] = c.r;
+          colors[i * 3 + 1] = c.g;
+          colors[i * 3 + 2] = c.b;
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const mat = new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, opacity: 0.85 });
+        this.particles = new THREE.Points(geo, mat);
+        this.scene.add(this.particles);
+      }
+
+      createAIDrone() {
+        // Yui-inspired Navigation Pixie Crystal Orb
+        const group = new THREE.Group();
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.22, 1),
+          new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.75, metalness: 0.6, roughness: 0.15 })
+        );
+        group.add(core);
+
+        const wingL = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.32, 0.14),
+          new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        );
+        wingL.position.set(-0.24, 0.05, -0.05);
+        wingL.rotation.y = 0.4;
+        const wingR = wingL.clone();
+        wingR.position.set(0.24, 0.05, -0.05);
+        wingR.rotation.y = -0.4;
+        group.add(wingL, wingR);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.36, 0.02, 10, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+        );
+        ring.rotation.x = Math.PI / 2.2;
+        group.add(ring);
+
+        group.position.set(3.1, 2.55, 1.4);
+        this.aiDrone = group;
+        this.scene.add(group);
+      }
+
+      clearStage() {
+        while (this.stageGroup.children.length > 0) {
+          this.stageGroup.remove(this.stageGroup.children[0]);
+        }
+        this.clueMeshes = [];
+        this.characters = {};
+      }
+
+      /**
+       * Helper: Creates smooth organic limb/torso segments compatible with Three.js r128
+       */
+      createLimbSegment(rTop, rBottom, length, material) {
+        const group = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, length, 16), material);
+        cyl.position.y = -length / 2;
+        cyl.castShadow = true;
+        group.add(cyl);
+
+        const topCap = new THREE.Mesh(new THREE.SphereGeometry(rTop, 14, 14), material);
+        topCap.position.y = 0;
+        group.add(topCap);
+
+        const botCap = new THREE.Mesh(new THREE.SphereGeometry(rBottom, 14, 14), material);
+        botCap.position.y = -length;
+        group.add(botCap);
+
+        return group;
+      }
+
+      /**
+       * REALISTIC HUMAN ANATOMY 3D CHARACTER RIG (1:7.5 Head-to-Body Ratio, Articulated Joints, SAO Costumes)
+       */
+      createHumanCharacter(archetype, x, z, rotY = 0) {
+        const rig = new THREE.Group();
+        rig.position.set(x, 0, z);
+        rig.rotation.y = rotY;
+
+        const isTallAdult = archetype === 'hendra';
+        const scaleFactor = isTallAdult ? 1.08 : 0.96;
+        rig.scale.set(scaleFactor, scaleFactor, scaleFactor);
+
+        // Skin & Palette per SAO Archetype
+        const skinColor = archetype === 'nadia' ? 0xffe4d6 : (archetype === 'hendra' ? 0xe5b899 : 0xf6d0ba);
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55, metalness: 0.05 });
+
+        let coatColor = 0x111827;   // Kirito-style Black Swordsman
+        let trimColor = 0x38bdf8;   // Cyan/Silver accent
+        let pantsColor = 0x0f172a;
+        let bootColor = 0x1e293b;
+        let hairColor = 0x090d16;
+        let eyeIrisColor = 0x38bdf8;
+
+        if (archetype === 'nadia') {
+          coatColor = 0xf8fafc;     // Asuna-inspired White & Crimson Knight
+          trimColor = 0xdc2626;
+          pantsColor = 0x991b1b;
+          bootColor = 0xf1f5f9;
+          hairColor = 0xb45309;     // Chestnut-gold hair
+          eyeIrisColor = 0xd97706;
+        } else if (archetype === 'hendra') {
+          coatColor = 0x1e3a8a;     // Steel Blue Paladin Armor Coat
+          trimColor = 0xcbd5e1;
+          pantsColor = 0x1e293b;
+          bootColor = 0x0f172a;
+          hairColor = 0x334155;
+          eyeIrisColor = 0x0284c7;
+        }
+
+        const coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.48, metalness: 0.18 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.35, metalness: 0.45 });
+        const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.65 });
+        const bootMat = new THREE.MeshStandardMaterial({ color: bootColor, roughness: 0.35, metalness: 0.25 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.65, metalness: 0.1 });
+
+        // 1. PELVIS / HIPS (Height ~ 0.94m)
+        const pelvisGroup = new THREE.Group();
+        pelvisGroup.position.set(0, 0.94, 0);
+        const pelvisMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 0.18, 18), pantsMat);
+        pelvisMesh.scale.set(1.12, 1, 0.78);
+        pelvisMesh.castShadow = true;
+        pelvisGroup.add(pelvisMesh);
+
+        // Belt with Metallic Buckle
+        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.045, 20), bootMat);
+        belt.scale.set(1.13, 1, 0.8);
+        belt.position.y = 0.07;
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.03), trimMat);
+        buckle.position.set(0, 0.07, 0.135);
+        pelvisGroup.add(belt, buckle);
+
+        // Coat Tails / Pleated Knight Skirt around hips
+        if (archetype === 'nadia') {
+          const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.27, 0.34, 24, 1, true), coatMat);
+          skirt.position.y = -0.11;
+          skirt.material.side = THREE.DoubleSide;
+          const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.268, 0.012, 8, 28), trimMat);
+          skirtTrim.rotation.x = Math.PI / 2;
+          skirtTrim.position.y = -0.28;
+          pelvisGroup.add(skirt, skirtTrim);
+        } else {
+          // Long Trench Coat / Paladin Mantle Tails
+          const coatTail = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.56, 22, 1, true, Math.PI * 0.18, Math.PI * 1.64), coatMat);
+          coatTail.position.y = -0.22;
+          coatTail.material.side = THREE.DoubleSide;
+          pelvisGroup.add(coatTail);
+        }
+        rig.add(pelvisGroup);
+
+        // 2. ARTICULATED HUMAN LEGS (Thigh -> Knee -> Calf -> High Boots)
+        const buildLeg = (sideSign) => {
+          const hipJoint = new THREE.Group();
+          hipJoint.position.set(sideSign * 0.095, 0.88, 0);
+
+          const thigh = this.createLimbSegment(0.082, 0.064, 0.42, pantsMat);
+          hipJoint.add(thigh);
+
+          const kneeJoint = new THREE.Group();
+          kneeJoint.position.set(0, -0.42, 0);
+          const calf = this.createLimbSegment(0.062, 0.048, 0.40, bootMat);
+          kneeJoint.add(calf);
+
+          // Knee Guard Plate
+          const kneePad = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 12), trimMat);
+          kneePad.scale.set(0.9, 1.1, 0.6);
+          kneePad.position.set(0, -0.02, 0.045);
+          kneeJoint.add(kneePad);
+
+          // Anatomical Foot / Boot Sole
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.065, 0.21), bootMat);
+          foot.position.set(0, -0.43, 0.045);
+          foot.castShadow = true;
+          kneeJoint.add(foot);
+
+          hipJoint.add(kneeJoint);
+          rig.add(hipJoint);
+          return { hipJoint, kneeJoint };
+        };
+        const leftLeg = buildLeg(-1);
+        const rightLeg = buildLeg(1);
+
+        // 3. TORSO / CHEST (Anatomical Tapered Ribcage + High Collar)
+        const torsoGroup = new THREE.Group();
+        torsoGroup.position.set(0, 1.02, 0);
+
+        const chestWidth = archetype === 'nadia' ? 0.175 : 0.205;
+        const waistWidth = archetype === 'nadia' ? 0.135 : 0.155;
+        const torsoMesh = new THREE.Mesh(new THREE.CylinderGeometry(chestWidth, waistWidth, 0.44, 20), coatMat);
+        torsoMesh.scale.set(1.12, 1, 0.72);
+        torsoMesh.position.y = 0.22;
+        torsoMesh.castShadow = true;
+        torsoGroup.add(torsoMesh);
+
+        // Cross-Chest Sword Strap (SAO Signature Detail)
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.26), trimMat);
+        strap.position.set(0, 0.23, 0);
+        strap.rotation.z = 0.42;
+        torsoGroup.add(strap);
+
+        // High Standing Collar
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.08, 18, 1, true), trimMat);
+        collar.position.set(0, 0.45, 0);
+        collar.material.side = THREE.DoubleSide;
+        torsoGroup.add(collar);
+
+        // Back Weaponry (Elucidator Greatsword for Raka, Lambent Rapier for Nadia)
+        if (archetype === 'raka') {
+          const swordGroup = new THREE.Group();
+          swordGroup.position.set(0.02, 0.24, -0.15);
+          swordGroup.rotation.z = -0.52;
+          const blade = new THREE.Mesh(
+            new THREE.BoxGeometry(0.075, 0.92, 0.018),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0284c7, emissiveIntensity: 0.35, metalness: 0.9, roughness: 0.15 })
+          );
+          const guard = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.04), trimMat);
+          guard.position.y = 0.34;
+          const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.022, 0.22, 10), bootMat);
+          hilt.position.y = 0.46;
+          swordGroup.add(blade, guard, hilt);
+          torsoGroup.add(swordGroup);
+        } else if (archetype === 'nadia') {
+          const rapierGroup = new THREE.Group();
+          rapierGroup.position.set(-0.20, 0.02, 0.02);
+          rapierGroup.rotation.x = 0.45;
+          const rapierBlade = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.008, 0.018, 0.85, 10),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x38bdf8, emissiveIntensity: 0.25, metalness: 0.95, roughness: 0.1 })
+          );
+          const rapierGuard = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), trimMat);
+          rapierGuard.position.y = 0.42;
+          rapierGroup.add(rapierBlade, rapierGuard);
+          pelvisGroup.add(rapierGroup);
+        }
+
+        // 4. ARTICULATED ARMS (Shoulder Pauldron -> Upper Arm -> Elbow -> Forearm -> Hand)
+        const buildArm = (sideSign) => {
+          const shoulderJoint = new THREE.Group();
+          shoulderJoint.position.set(sideSign * (chestWidth + 0.045), 0.40, 0);
+
+          // Shoulder Pauldron / Sleeve Cap
+          const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), trimMat);
+          pauldron.scale.set(1.05, 0.9, 1.0);
+          shoulderJoint.add(pauldron);
+
+          const upperArm = this.createLimbSegment(0.052, 0.044, 0.26, coatMat);
+          shoulderJoint.add(upperArm);
+
+          const elbowJoint = new THREE.Group();
+          elbowJoint.position.set(0, -0.26, 0);
+          const forearm = this.createLimbSegment(0.043, 0.034, 0.24, skinMat);
+          elbowJoint.add(forearm);
+
+          // Fingerless Adventurer Glove / Cuff
+          const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.036, 0.08, 12), bootMat);
+          cuff.position.y = -0.21;
+          elbowJoint.add(cuff);
+
+          // Anatomically Shaped Hand
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), bootMat);
+          hand.scale.set(0.75, 1.25, 0.95);
+          hand.position.y = -0.265;
+          elbowJoint.add(hand);
+
+          shoulderJoint.add(elbowJoint);
+          torsoGroup.add(shoulderJoint);
+          return { shoulderJoint, elbowJoint };
+        };
+        const leftArm = buildArm(-1);
+        const rightArm = buildArm(1);
+
+        // 5. NECK & PROPORTIONAL HUMAN HEAD (1:7.5 Ratio with Detailed Face & Layered Anime Hair)
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.056, 0.11, 14), skinMat);
+        neck.position.set(0, 0.48, 0.01);
+        torsoGroup.add(neck);
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 0.62, 0.015);
+
+        // Cranium & Sculpted Jawline
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.118, 22, 22), skinMat);
+        cranium.scale.set(0.92, 1.06, 0.98);
+        cranium.castShadow = true;
+        headGroup.add(cranium);
+
+        const chin = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.09, 16), skinMat);
+        chin.rotation.x = Math.PI;
+        chin.scale.set(1.05, 1.0, 0.85);
+        chin.position.set(0, -0.085, 0.02);
+        headGroup.add(chin);
+
+        // Subtle Nose Bridge
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.032, 8), skinMat);
+        nose.rotation.x = 0.35;
+        nose.position.set(0, -0.015, 0.118);
+        headGroup.add(nose);
+
+        // Expressive Eyes (Sclera + Colored Iris + Pupil + Eyelid for Blinking)
+        const eyeLids = [];
+        [-1, 1].forEach((side) => {
+          const eyeSocket = new THREE.Group();
+          eyeSocket.position.set(side * 0.042, 0.005, 0.104);
+          eyeSocket.rotation.y = side * 0.14;
+
+          const sclera = new THREE.Mesh(
+            new THREE.SphereGeometry(0.022, 12, 12),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+          );
+          sclera.scale.set(1.15, 0.82, 0.45);
+          eyeSocket.add(sclera);
+
+          const iris = new THREE.Mesh(
+            new THREE.SphereGeometry(0.014, 12, 12),
+            new THREE.MeshBasicMaterial({ color: eyeIrisColor })
+          );
+          iris.scale.set(0.95, 1.05, 0.5);
+          iris.position.set(0, -0.001, 0.006);
+          eyeSocket.add(iris);
+
+          const pupil = new THREE.Mesh(
+            new THREE.SphereGeometry(0.007, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0x050a14 })
+          );
+          pupil.position.set(0, -0.001, 0.011);
+          eyeSocket.add(pupil);
+
+          // Eyebrow
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.006, 0.008), hairMat);
+          brow.position.set(0, 0.026, 0.005);
+          brow.rotation.z = side * -0.08;
+          eyeSocket.add(brow);
+
+          // Eyelid for natural blinking animation
+          const lid = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.032, 0.014), skinMat);
+          lid.position.set(0, 0.018, 0.008);
+          lid.scale.y = 0.05;
+          eyeSocket.add(lid);
+          eyeLids.push(lid);
+
+          headGroup.add(eyeSocket);
+        });
+
+        // Subtle Mouth
+        const mouth = new THREE.Mesh(
+          new THREE.BoxGeometry(0.028, 0.005, 0.006),
+          new THREE.MeshBasicMaterial({ color: 0xb91c1c })
+        );
+        mouth.position.set(0, -0.052, 0.106);
+        headGroup.add(mouth);
+
+        // Layered Anime Hair (Crown + Front Bangs + Long Back Hair for Nadia)
+        const hairCrown = new THREE.Mesh(
+          new THREE.SphereGeometry(0.126, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.62),
+          hairMat
+        );
+        hairCrown.scale.set(0.96, 1.08, 1.04);
+        hairCrown.rotation.x = -0.22;
+        headGroup.add(hairCrown);
+
+        // Front & Side Hair Locks
+        for (let b = -2; b <= 2; b++) {
+          const bang = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.11, 8), hairMat);
+          bang.position.set(b * 0.036, 0.055, 0.105 - Math.abs(b) * 0.012);
+          bang.rotation.x = 0.35;
+          bang.rotation.z = b * -0.14;
+          headGroup.add(bang);
+        }
+
+        if (archetype === 'nadia') {
+          // Long Flowing Hair & Braid Crown
+          const backHair = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.145, 0.44, 16, 1, true, Math.PI * 0.65, Math.PI * 0.7), hairMat);
+          backHair.position.set(0, -0.16, -0.03);
+          backHair.material.side = THREE.DoubleSide;
+          const braid = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.016, 8, 24, Math.PI), trimMat);
+          braid.position.set(0, 0.04, 0.01);
+          headGroup.add(backHair, braid);
+        }
+
+        torsoGroup.add(headGroup);
+        rig.add(torsoGroup);
+
+        this.stageGroup.add(rig);
+        this.characters[archetype] = {
+          rig,
+          pelvisGroup,
+          torsoGroup,
+          headGroup,
+          leftArm,
+          rightArm,
+          leftLeg,
+          rightLeg,
+          eyeLids
+        };
+        return rig;
+      }
+
+      /**
+       * Interactive Glowing 3D Aincrad Evidence Crystal
+       */
+      createInteractiveClue(clueData, colorHex = 0x00e5ff) {
+        const group = new THREE.Group();
+        group.position.set(...clueData.pos);
+
+        // SAO Floating Diamond Shard
+        const mesh = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.24, 0),
+          new THREE.MeshStandardMaterial({
+            color: colorHex,
+            emissive: colorHex,
+            emissiveIntensity: 0.75,
+            metalness: 0.6,
+            roughness: 0.15
+          })
+        );
+        mesh.scale.set(0.85, 1.35, 0.85);
+        mesh.userData = { isClue: true, clueData };
+        group.add(mesh);
+
+        // Outer HUD Target Ring
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.32, 0.38, 24),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+        );
+        ring.userData = { isClue: true, clueData };
+        group.add(ring);
+
+        this.stageGroup.add(group);
+        this.clueMeshes.push(mesh, ring);
+        return group;
+      }
+
+      buildHubWorld() {
+        this.currentMode = 'hub';
+        this.clearStage();
+        this.scene.background = new THREE.Color(0x050a14);
+        this.scene.fog = new THREE.FogExp2(0x050a14, 0.028);
+        this.ambientLight.color.setHex(0x38bdf8);
+        this.ambientLight.intensity = 0.8;
+        this.keyLight.color.setHex(0xfef3c7);
+        this.keyLight.intensity = 1.35;
+
+        // Floating Aincrad Castle Silhouette & Holographic Teleport Gate
+        const castleGroup = new THREE.Group();
+        castleGroup.position.set(0, 1.35, -1.5);
+
+        // Inverted Cone Base of Floating Castle Aincrad
+        const lowerCone = new THREE.Mesh(
+          new THREE.ConeGeometry(1.65, 2.2, 24),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.35 })
+        );
+        lowerCone.rotation.x = Math.PI;
+        lowerCone.position.y = -0.8;
+        castleGroup.add(lowerCone);
+
+        // Tiered Floors of Aincrad
+        [1.55, 1.25, 0.95, 0.65, 0.35].forEach((rad, idx) => {
+          const floorRing = new THREE.Mesh(
+            new THREE.CylinderGeometry(rad, rad * 1.05, 0.18, 24),
+            new THREE.MeshStandardMaterial({
+              color: idx % 2 === 0 ? 0x334155 : 0x0284c7,
+              emissive: 0x00e5ff,
+              emissiveIntensity: 0.15,
+              metalness: 0.7,
+              roughness: 0.25
+            })
+          );
+          floorRing.position.y = 0.35 + idx * 0.26;
+          castleGroup.add(floorRing);
+        });
+
+        // Central Spire
+        const spire = new THREE.Mesh(
+          new THREE.ConeGeometry(0.28, 0.9, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xf59e0b, emissiveIntensity: 0.3 })
+        );
+        spire.position.y = 1.95;
+        castleGroup.add(spire);
+        this.aincradCastle = castleGroup;
+        this.stageGroup.add(castleGroup);
+
+        // Holographic Teleport Pedestal
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.6, 2.9, 0.25, 32),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 })
+        );
+        base.position.y = -0.5;
+        this.stageGroup.add(base);
+
+        const glowRing = new THREE.Mesh(
+          new THREE.TorusGeometry(2.7, 0.04, 12, 48),
+          new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+        );
+        glowRing.rotation.x = Math.PI / 2;
+        glowRing.position.y = -0.36;
+        this.stageGroup.add(glowRing);
+
+        // Showcase Realistic Human Characters (Raka & Nadia) on Hub Pedestal
+        this.createHumanCharacter('raka', -1.25, 0.8, 0.35);
+        this.createHumanCharacter('nadia', 1.25, 0.8, -0.35);
+
+        this.camSpherical = { theta: 0.05, phi: 1.32, radius: 6.4 };
+        this.targetLookAt.set(0, 1.2, 0);
+      }
+
+      loadStoryScene(sceneId) {
+        this.currentMode = 'story';
+        this.activeSceneId = sceneId;
+        this.clearStage();
+        const sceneData = STORY_SCENES.find(s => s.id === sceneId) || STORY_SCENES[0];
+
+        // Marble / Stone Academy Floor
+        const floorColors = { 1: 0x292524, 2: 0x1e293b, 3: 0x0f172a, 4: 0x1e1b4b, 5: 0x14532d };
+        const floor = new THREE.Mesh(
+          new THREE.BoxGeometry(12, 0.3, 10),
+          new THREE.MeshStandardMaterial({ color: floorColors[sceneId] || 0x1e293b, roughness: 0.65, metalness: 0.15 })
+        );
+        floor.position.y = -0.15;
+        floor.receiveShadow = true;
+        this.stageGroup.add(floor);
+
+        // Back Wall
+        const wallColor = sceneId === 5 ? 0x0369a1 : (sceneId === 3 ? 0x050a14 : 0x0f172a);
+        const backWall = new THREE.Mesh(
+          new THREE.BoxGeometry(12, 5.2, 0.3),
+          new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.85 })
+        );
+        backWall.position.set(0, 2.45, -4.5);
+        this.stageGroup.add(backWall);
+
+        if (sceneId === 1) {
+          // Scene 1: Senja di Perpustakaan Tua Aincrad
+          this.scene.background = new THREE.Color(0x1c1219);
+          this.scene.fog = new THREE.FogExp2(0x1c1219, 0.036);
+          this.ambientLight.color.setHex(0xf97316);
+          this.ambientLight.intensity = 0.78;
+          this.keyLight.color.setHex(0xfdba74);
+          this.keyLight.intensity = 1.45;
+
+          for (let bx of [-3.5, 0, 3.5]) {
+            const shelf = new THREE.Mesh(
+              new THREE.BoxGeometry(2.2, 3.5, 0.6),
+              new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.7 })
+            );
+            shelf.position.set(bx, 1.75, -3.8);
+            shelf.castShadow = true;
+            this.stageGroup.add(shelf);
+          }
+
+          const table = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 0.82, 1.4),
+            new THREE.MeshStandardMaterial({ color: 0x78350f })
+          );
+          table.position.set(0, 0.41, 0.4);
+          this.stageGroup.add(table);
+
+          const pocketWatch = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.24, 0.24, 0.08, 20),
+            new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x00e5ff, emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.2 })
+          );
+          pocketWatch.position.set(0, 0.86, 0.4);
+          this.stageGroup.add(pocketWatch);
+
+          this.createHumanCharacter('raka', -1.15, 0.85, 0.65);
+          this.createHumanCharacter('nadia', 1.2, 0.9, -0.7);
+          this.createHumanCharacter('hendra', 0.15, 1.85, Math.PI);
+
+        } else if (sceneId === 2) {
+          // Scene 2: Kode Rahasia di Balik Peta Aincrad
+          this.scene.background = new THREE.Color(0x0b132b);
+          this.scene.fog = new THREE.FogExp2(0x0b132b, 0.034);
+          this.ambientLight.color.setHex(0x00e5ff);
+          this.ambientLight.intensity = 0.78;
+          this.keyLight.color.setHex(0xfef08a);
+
+          const desk = new THREE.Mesh(
+            new THREE.BoxGeometry(3.5, 0.85, 1.7),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.3, roughness: 0.5 })
+          );
+          desk.position.set(0, 0.42, 0.3);
+          this.stageGroup.add(desk);
+
+          const blueprint = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 0.03, 1.0),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x00e5ff, emissiveIntensity: 0.25 })
+          );
+          blueprint.position.set(0.4, 0.86, 0.35);
+          this.stageGroup.add(blueprint);
+
+          this.createHumanCharacter('raka', -1.1, 1.15, 2.5);
+          this.createHumanCharacter('nadia', 1.25, 1.1, -2.5);
+          this.createHumanCharacter('hendra', -0.2, -0.85, 0);
+
+        } else if (sceneId === 3) {
+          // Scene 3: Ujian di Lorong Ruang Arsip
+          this.scene.background = new THREE.Color(0x050a14);
+          this.scene.fog = new THREE.FogExp2(0x050a14, 0.05);
+          this.ambientLight.color.setHex(0x0284c7);
+          this.ambientLight.intensity = 0.55;
+          this.keyLight.color.setHex(0x38bdf8);
+          this.keyLight.intensity = 1.05;
+
+          for (let lx of [-3.1, 3.1]) {
+            const pillar = new THREE.Mesh(
+              new THREE.BoxGeometry(1.1, 3.6, 1.1),
+              new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.3 })
+            );
+            pillar.position.set(lx, 1.8, -2.2);
+            this.stageGroup.add(pillar);
+          }
+
+          this.createHumanCharacter('raka', -0.45, 0.65, 0.25);
+          this.createHumanCharacter('nadia', 0.95, 0.75, -0.45);
+          this.createHumanCharacter('hendra', 0.1, -1.3, 0);
+
+        } else if (sceneId === 4) {
+          // Scene 4: Kebenaran di Menara Jam Kristal (Klimaks)
+          this.scene.background = new THREE.Color(0x0f172a);
+          this.scene.fog = new THREE.FogExp2(0x0f172a, 0.03);
+          this.ambientLight.color.setHex(0xf59e0b);
+          this.ambientLight.intensity = 0.85;
+          this.keyLight.color.setHex(0xfbbf24);
+          this.keyLight.intensity = 1.55;
+
+          const altar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.95, 1.15, 0.95, 24),
+            new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.25 })
+          );
+          altar.position.set(0, 0.47, 0.2);
+          this.stageGroup.add(altar);
+
+          const holoBook = new THREE.Mesh(
+            new THREE.BoxGeometry(0.85, 0.08, 0.6),
+            new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 0.6 })
+          );
+          holoBook.position.set(0, 1.05, 0.2);
+          this.stageGroup.add(holoBook);
+
+          this.createHumanCharacter('raka', -1.1, 0.85, 0.85);
+          this.createHumanCharacter('nadia', 1.1, 0.85, -0.85);
+          this.createHumanCharacter('hendra', 0, -1.1, 0);
+
+        } else if (sceneId === 5) {
+          // Scene 5: Ikrar di Alun-Alun Akademi (Resolusi)
+          this.scene.background = new THREE.Color(0x0284c7);
+          this.scene.fog = new THREE.FogExp2(0x0284c7, 0.02);
+          this.ambientLight.color.setHex(0xfef9c3);
+          this.ambientLight.intensity = 1.0;
+          this.keyLight.color.setHex(0xffffff);
+          this.keyLight.intensity = 1.65;
+
+          for (let tx of [-3.6, 3.6]) {
+            const monument = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.28, 0.38, 2.8, 16),
+              new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.4, roughness: 0.3 })
+            );
+            monument.position.set(tx, 1.4, -2.4);
+            this.stageGroup.add(monument);
+          }
+
+          this.createHumanCharacter('raka', -1.05, 0.75, 0.25);
+          this.createHumanCharacter('nadia', 0.95, 0.75, -0.25);
+          this.createHumanCharacter('hendra', 0, -0.55, 0);
+        }
+
+        // Add Interactive 3D Evidence Crystals
+        sceneData.clues3D.forEach((clue) => {
+          this.createInteractiveClue(clue, 0x00e5ff);
+        });
+
+        this.setCameraPreset('wide');
+      }
+
+      setCameraPreset(preset) {
+        this.cameraPreset = preset;
+        if (preset === 'wide') {
+          this.camSpherical = { theta: 0.12, phi: 1.32, radius: 6.8 };
+          this.targetLookAt.set(0, 1.2, 0);
+        } else if (preset === 'closeup') {
+          this.camSpherical = { theta: -0.2, phi: 1.38, radius: 3.9 };
+          this.targetLookAt.set(0, 1.38, 0.4);
+        } else if (preset === 'clue') {
+          this.camSpherical = { theta: 0.45, phi: 1.15, radius: 4.8 };
+          this.targetLookAt.set(0, 1.1, 0);
+        }
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.onResize());
+
+        // Pointer drag for camera rotation
+        this.canvas.addEventListener('pointerdown', (e) => {
+          this.isDragging = true;
+          this.prevMouse = { x: e.clientX, y: e.clientY };
+          this.checkClueClick(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!this.isDragging) return;
+          const dx = e.clientX - this.prevMouse.x;
+          const dy = e.clientY - this.prevMouse.y;
+          this.camSpherical.theta -= dx * 0.0065;
+          this.camSpherical.phi = Math.max(0.65, Math.min(1.5, this.camSpherical.phi - dy * 0.005));
+          this.prevMouse = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener('pointerup', () => {
+          this.isDragging = false;
+        });
+      }
+
+      checkClueClick(clientX, clientY) {
+        if (this.currentMode !== 'story' || this.clueMeshes.length === 0) return;
+        const rect = this.canvas.getBoundingClientRect();
+        this.mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        this.mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+        this.raycaster.setFromCamera(this.mouse, this.camera);
+        const intersects = this.raycaster.intersectObjects(this.clueMeshes, false);
+        if (intersects.length > 0) {
+          const hit = intersects[0].object;
+          if (hit.userData && hit.userData.isClue && window.app) {
+            window.app.onClueDiscovered(this.activeSceneId, hit.userData.clueData);
+          }
+        }
+      }
+
+      onResize() {
+        this.camera.aspect = window.innerWidth / window.innerHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+
+      animate() {
+        requestAnimationFrame(() => this.animate());
+        const t = this.clock.getElapsedTime();
+
+        if (!this.isPaused) {
+          // Gentle SAO crystal shard drift
+          if (this.particles) {
+            this.particles.rotation.y = t * 0.03;
+          }
+
+          // Floating Cardinal Navigation Pixie
+          if (this.aiDrone) {
+            this.aiDrone.position.y = 2.55 + Math.sin(t * 2.4) * 0.16;
+            this.aiDrone.rotation.y = Math.sin(t * 0.9) * 0.4;
+          }
+
+          // Floating Castle Aincrad slow majestic hover in Hub
+          if (this.currentMode === 'hub' && this.aincradCastle) {
+            this.aincradCastle.rotation.y = t * 0.16;
+            this.aincradCastle.position.y = 1.45 + Math.sin(t * 1.2) * 0.12;
+          }
+
+          // Animate 3D Evidence Crystals
+          this.clueMeshes.forEach((mesh, idx) => {
+            mesh.rotation.y = t * 2.0 + idx;
+            mesh.position.y = Math.sin(t * 3 + idx) * 0.06;
+          });
+
+          // Natural Realistic Human Character Animations (Breathing, Blinking, Head Gaze, Arm Sway)
+          const blinkCycle = Math.sin(t * 1.35);
+          const isBlinking = blinkCycle > 0.985;
+
+          Object.entries(this.characters).forEach(([name, c], idx) => {
+            const phase = t * 1.8 + idx * 1.7;
+            // Subtle breathing rise & fall on torso
+            c.torsoGroup.position.y = 1.02 + Math.sin(phase) * 0.012;
+            c.torsoGroup.rotation.z = Math.sin(phase * 0.5) * 0.025;
+
+            // Natural head turn & slight nod
+            c.headGroup.rotation.y = Math.sin(t * 0.95 + idx * 2.0) * 0.22;
+            c.headGroup.rotation.x = Math.sin(t * 1.4 + idx) * 0.05;
+
+            // Articulated arm & elbow stance (heroic knight posture)
+            c.leftArm.shoulderJoint.rotation.z = -0.14 + Math.sin(phase) * 0.03;
+            c.leftArm.shoulderJoint.rotation.x = Math.sin(phase * 0.7) * 0.08;
+            c.leftArm.elbowJoint.rotation.x = -0.22 + Math.cos(phase * 0.7) * 0.06;
+
+            c.rightArm.shoulderJoint.rotation.z = 0.14 - Math.sin(phase) * 0.03;
+            c.rightArm.shoulderJoint.rotation.x = -Math.sin(phase * 0.7) * 0.08;
+            c.rightArm.elbowJoint.rotation.x = -0.25 + Math.sin(phase * 0.7) * 0.06;
+
+            // Eyelid Blinking
+            if (c.eyeLids) {
+              c.eyeLids.forEach(lid => {
+                lid.scale.y = isBlinking ? 1.0 : 0.04;
+              });
+            }
+          });
+
+          // Flicker effect in Scene 3 (Archive Hallway)
+          if (this.currentMode === 'story' && this.activeSceneId === 3) {
+            this.keyLight.intensity = 0.75 + Math.sin(t * 16) * 0.25;
+          }
+        }
+
+        // Smooth camera position update
+        const sinPhi = Math.sin(this.camSpherical.phi);
+        const cosPhi = Math.cos(this.camSpherical.phi);
+        const sinTheta = Math.sin(this.camSpherical.theta);
+        const cosTheta = Math.cos(this.camSpherical.theta);
+
+        const targetCamX = this.targetLookAt.x + this.camSpherical.radius * sinPhi * sinTheta;
+        const targetCamY = this.targetLookAt.y + this.camSpherical.radius * cosPhi;
+        const targetCamZ = this.targetLookAt.z + this.camSpherical.radius * sinPhi * cosTheta;
+
+        this.camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.08);
+        this.camera.lookAt(this.targetLookAt);
+
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. MAIN INTERACTIVE LEARNING MEDIA CONTROLLER (ALL 9 STAGES)
+     * ============================================================================
+     */
+    class DetectiveMPIApp {
+      constructor() {
+        this.sound = new SoundEngine();
+        this.engine3D = new Scene3DEngine('three-bg-canvas');
+        this.viewport = document.getElementById('main-viewport');
+
+        // Persistent State
+        this.state = this.loadState();
+        this.currentScreen = 'opening';
+        this.activeSceneId = 1;
+        this.sceneViewMode = 'watch'; // 'watch' or 'challenge'
+        this.activeQuestionIdx = 0;
+        this.selectedOption = null;
+        this.feedbackState = null; // { isCorrect, message, explanation, hint }
+        
+        // Storyboard Builder State
+        this.storyboardSlots = [null, null, null, null, null];
+        this.storyboardTags = [null, null, null, null, null];
+        this.selectedStoryboardCard = null;
+        this.shuffledScenes = [];
+
+        // Final Exam State
+        this.examIndex = 0;
+        this.examAnswers = [];
+        this.examSubmitted = false;
+
+        this.updateHUD();
+        this.navigate('opening');
+      }
+
+      loadState() {
+        const defaultState = {
+          studentName: '',
+          studentClass: 'IX-A',
+          freeMode: false,
+          hp: 1000,
+          maxHp: 1000,
+          score: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          completedScenes: [],
+          discoveredClues: {},
+          storyboardCompleted: false,
+          examCompleted: false,
+          examScore: 0,
+          elementMastery: {
+            'Tema': { correct: 0, total: 0 },
+            'Tokoh': { correct: 0, total: 0 },
+            'Penokohan': { correct: 0, total: 0 },
+            'Alur': { correct: 0, total: 0 },
+            'Latar': { correct: 0, total: 0 },
+            'Sudut Pandang': { correct: 0, total: 0 },
+            'Gaya Bahasa': { correct: 0, total: 0 },
+            'Amanat': { correct: 0, total: 0 }
+          },
+          reflectionText: ''
+        };
+        try {
+          const saved = localStorage.getItem('mpi_detektif_cerita_v1');
+          return saved ? { ...defaultState, ...JSON.parse(saved) } : defaultState;
+        } catch (e) {
+          return defaultState;
+        }
+      }
+
+      saveState() {
+        try {
+          localStorage.setItem('mpi_detektif_cerita_v1', JSON.stringify(this.state));
+        } catch (e) {}
+        this.updateHUD();
+      }
+
+      resetAllProgress() {
+        this.sound.playClick();
+        localStorage.removeItem('mpi_detektif_cerita_v1');
+        this.state = this.loadState();
+        this.storyboardSlots = [null, null, null, null, null];
+        this.storyboardTags = [null, null, null, null, null];
+        this.examIndex = 0;
+        this.examAnswers = [];
+        this.examSubmitted = false;
+        this.updateHUD();
+        this.showToast('Progres berhasil diatur ulang. Siap memulai petualangan baru!', 'info');
+        this.navigate('opening');
+      }
+
+      updateHUD() {
+        const nameLabel = this.state.studentName
+          ? `${this.state.studentName.toUpperCase()} (${this.state.studentClass})`
+          : 'DETEKTIF SISWA';
+        document.getElementById('hud-student-name').textContent = nameLabel;
+        document.getElementById('hud-score').textContent = this.state.score;
+
+        // Dynamic SAO HP Bar (Green -> Yellow -> Red based on HP)
+        const currentHp = Math.max(100, Math.min(1000, this.state.hp || 1000));
+        const hpPct = Math.round((currentHp / 1000) * 100);
+        const hpBar = document.getElementById('hud-hp-bar');
+        const hpText = document.getElementById('hud-hp-text');
+        if (hpBar && hpText) {
+          hpBar.style.width = `${hpPct}%`;
+          hpText.textContent = `HP ${currentHp} / 1000`;
+          if (hpPct > 50) {
+            hpBar.className = 'h-full bg-gradient-to-r from-emerald-400 via-lime-400 to-cyan-300 transition-all duration-500 sao-hp-bar-frame';
+            hpText.className = 'text-emerald-300 font-bold';
+          } else if (hpPct > 25) {
+            hpBar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-500 sao-hp-bar-frame';
+            hpText.className = 'text-amber-300 font-bold';
+          } else {
+            hpBar.className = 'h-full bg-gradient-to-r from-rose-600 to-red-400 transition-all duration-500 sao-hp-bar-frame';
+            hpText.className = 'text-rose-400 font-bold animate-pulse';
+          }
+        }
+
+        // Calculate total learning progress (5 scenes + storyboard + final exam = 7 milestones)
+        const milestones =
+          this.state.completedScenes.length +
+          (this.state.storyboardCompleted ? 1 : 0) +
+          (this.state.examCompleted ? 1 : 0);
+        const pct = Math.min(100, Math.round((milestones / 7) * 100));
+        document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+        document.getElementById('hud-progress-text').textContent = `SYNC ${pct}%`;
+      }
+
+      setGraphicsQuality(q) {
+        this.engine3D.applyQualitySettings(q);
+        this.showToast(`Kualitas visual 3D diubah ke mode: ${q.toUpperCase()}`, 'info');
+      }
+
+      toggleAudio() {
+        const isOn = this.sound.toggle();
+        document.getElementById('icon-audio-on').classList.toggle('hidden', !isOn);
+        document.getElementById('icon-audio-off').classList.toggle('hidden', isOn);
+        this.showToast(isOn ? 'Audio, Efek Suara & Narasi Aktif' : 'Audio Dinonaktifkan', 'info');
+      }
+
+      toggleGuideBubble(forceState = null) {
+        const bubble = document.getElementById('ai-guide-bubble');
+        if (forceState === false) {
+          bubble.classList.add('hidden');
+        } else {
+          bubble.classList.toggle('hidden');
+        }
+      }
+
+      setGuideMessage(msg) {
+        const el = document.getElementById('ai-guide-text');
+        if (el) el.textContent = msg;
+      }
+
+      showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'border-emerald-400 bg-emerald-950/90 text-emerald-100',
+          warning: 'border-amber-400 bg-amber-950/90 text-amber-100',
+          info: 'border-cyan-400 bg-navy-900/95 text-cyan-100'
+        };
+        toast.className = `pointer-events-auto glass-panel border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium animate-slide-up flex items-center justify-between gap-2`;
+        toast.innerHTML = `<span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(10px)';
+          toast.style.transition = 'all 0.3s ease';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      recordMastery(elementKey, isCorrect) {
+        const normalizedKey = Object.keys(this.state.elementMastery).find(k =>
+          elementKey.toLowerCase().includes(k.toLowerCase())
+        );
+        if (normalizedKey) {
+          this.state.elementMastery[normalizedKey].total += 1;
+          if (isCorrect) this.state.elementMastery[normalizedKey].correct += 1;
+        }
+      }
+
+      /**
+       * ========================================================================
+       * NAVIGATION ROUTER FOR ALL 9 MPI STAGES
+       * ========================================================================
+       */
+      navigate(screen, params = {}) {
+        this.sound.playClick();
+        this.sound.stopSpeech();
+        this.currentScreen = screen;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (screen !== 'story-stage') {
+          if (this.engine3D.currentMode !== 'hub') {
+            this.engine3D.buildHubWorld();
+          }
+        }
+
+        switch (screen) {
+          case 'opening':
+            this.setGuideMessage('Masukkan nama dan kelasmu, lalu klik "MULAI MISI DETEKTIF" untuk memulai petualangan 3D!');
+            this.renderOpeningScreen();
+            break;
+          case 'instructions':
+            this.setGuideMessage('Pelajari 4 langkah mudah menjadi Detektif Cerita sebelum terjun ke TKP!');
+            this.renderInstructionsScreen();
+            break;
+          case 'objectives':
+            this.setGuideMessage('Inilah target kompetensi Bahasa Indonesia Kelas IX yang akan kamu kuasai.');
+            this.renderObjectivesScreen();
+            break;
+          case 'materials':
+            this.setGuideMessage('Klik kartu 8 Unsur Intrinsik di bawah untuk membuka definisi, indikator, dan contohnya!');
+            this.renderMaterialsScreen();
+            break;
+          case 'mission-map':
+            this.setGuideMessage('Pilih Adegan 3D secara berurutan atau aktifkan Mode Bebas untuk mengeksplorasi semua misi!');
+            this.renderMissionMapScreen();
+            break;
+          case 'story-stage':
+            this.activeSceneId = params.sceneId || this.activeSceneId || 1;
+            this.sceneViewMode = params.mode || 'watch';
+            this.activeQuestionIdx = 0;
+            this.selectedOption = null;
+            this.feedbackState = null;
+            this.engine3D.loadStoryScene(this.activeSceneId);
+            this.setGuideMessage('Putar layar 3D dengan menggeser kursor/jari, dan klik kristal petunjuk yang melayang di adegan!');
+            this.renderStoryStageScreen();
+            break;
+          case 'storyboard-game':
+            this.initStoryboardGame();
+            this.setGuideMessage('Susun 5 adegan cerita sesuai alur yang tepat, lalu pasangkan unsur intrinsik dominannya!');
+            this.renderStoryboardScreen();
+            break;
+          case 'final-exam':
+            this.setGuideMessage('Jawab 10 soal analisis HOTS dengan teliti untuk membuktikan kelayakanmu sebagai Detektif Utama!');
+            this.renderFinalExamScreen();
+            break;
+          case 'results':
+            this.setGuideMessage('Selamat! Lihat analisis penguasaan unsur intrinsikmu dan unduh laporan hasil belajarmu.');
+            this.renderResultsScreen();
+            break;
+        }
+      }
+
+      /**
+       * STAGE 1: HALAMAN PEMBUKA (OPENING SCREEN - SWORD ART ONLINE FULLDIVE)
+       */
+      renderOpeningScreen() {
+        this.viewport.innerHTML = `
+          <div class="max-w-4xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel p-6 sm:p-10 md:p-12 border border-cyan-400/45 relative overflow-hidden">
+              <!-- Decorative SAO Tech Grid & Orbs -->
+              <div class="absolute -top-24 -right-24 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+              <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+              <div class="relative z-10 text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 text-xs sm:text-sm font-display font-bold tracking-widest uppercase mb-5" style="clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);">
+                  <span>⚔️</span> CARDINAL SYSTEM • BAHASA INDONESIA SMP KELAS IX
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-amber-300 leading-tight mb-4">
+                  PENGUATAN UNSUR INTRINSIK DENGAN GAME STORYBOARD
+                </h1>
+
+                <p class="text-sm sm:text-lg text-slate-200 max-w-2xl mx-auto mb-8 leading-relaxed">
+                  Masuki dunia kastil melayang <span class="text-cyan-300 font-bold">Aincrad</span> sebagai <span class="text-amber-300 font-bold">Detektif Cerita</span>! Saksikan rekonstruksi adegan karakter manusia 3D realistis, pindai kristal bukti naratif, dan taklukkan setiap lantai cerita.
+                </p>
+
+                <!-- Player Avatar Registration Card -->
+                <div class="max-w-md mx-auto bg-slate-950/85 border border-cyan-500/40 p-5 mb-8 text-left shadow-inner" style="clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);">
+                  <label class="block text-xs font-display font-bold uppercase tracking-wider text-cyan-300 mb-2">Registrasi Avatar Pemain (NerveGear ID)</label>
+                  <div class="space-y-3">
+                    <div>
+                      <input id="input-student-name" type="text" value="${this.state.studentName}" placeholder="Masukkan Nama Lengkap Pemain..." class="w-full bg-slate-900 border border-slate-600 focus:border-cyan-400 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none transition" />
+                    </div>
+                    <div class="flex gap-2">
+                      <select id="input-student-class" class="w-full bg-slate-900 border border-slate-600 focus:border-cyan-400 px-4 py-2.5 text-sm text-white focus:outline-none">
+                        ${['IX-A', 'IX-B', 'IX-C', 'IX-D', 'IX-E', 'IX-F'].map(cls => 
+                          `<option value="${cls}" ${this.state.studentClass === cls ? 'selected' : ''}>Guild / Kelas ${cls}</option>`
+                        ).join('')}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Primary Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                  <button onclick="app.startMissionFromOpening()" class="w-full sm:w-auto btn-3d btn-cyan font-display font-extrabold text-sm sm:text-base px-9 py-4 flex items-center justify-center gap-2.5 cursor-pointer tracking-wider">
+                    <span>⚡ LINK START!</span>
+                  </button>
+                  <button onclick="app.navigate('instructions')" class="w-full sm:w-auto btn-3d btn-royal font-display font-bold text-sm px-6 py-4 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📖 Panduan HUD & Tujuan</span>
+                  </button>
+                </div>
+
+                <!-- Quick Navigation Pills -->
+                <div class="mt-8 pt-6 border-t border-cyan-500/25 flex flex-wrap items-center justify-center gap-2 text-xs">
+                  <button onclick="app.navigate('objectives')" class="px-3.5 py-2 bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-cyan-300 border border-cyan-500/30 transition">🎯 Quest Objectives</button>
+                  <button onclick="app.navigate('materials')" class="px-3.5 py-2 bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-cyan-300 border border-cyan-500/30 transition">📚 Cardinal Archive (8 Unsur)</button>
+                  <button onclick="app.navigate('mission-map')" class="px-3.5 py-2 bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-amber-300 border border-amber-500/30 transition">🗺️ Floor Quest Map</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      startMissionFromOpening() {
+        const nameInput = document.getElementById('input-student-name').value.trim();
+        const classInput = document.getElementById('input-student-class').value;
+        this.state.studentName = nameInput || 'Detektif Muda IX';
+        this.state.studentClass = classInput;
+        this.saveState();
+        this.sound.playSuccess();
+        this.showToast(`Selamat bertugas, Detektif ${this.state.studentName}!`, 'success');
+        this.navigate('instructions');
+      }
+
+      /**
+       * STAGE 2: HALAMAN PETUNJUK PERMAINAN
+       */
+      renderInstructionsScreen() {
+        const steps = [
+          { num: '01', icon: '📚', title: 'Pahami Bekal Materi', desc: 'Pelajari 8 unsur intrinsik teks narasi (Tema, Tokoh, Penokohan, Alur, Latar, Sudut Pandang, Gaya Bahasa, dan Amanat).' },
+          { num: '02', icon: '🎬', title: 'Saksikan Adegan 3D', desc: 'Amati 5 adegan animasi 3D kisah "Misteri Kotak Waktu di Perpustakaan Tua". Putar kamera 3D & klik kristal petunjuk bercahaya!' },
+          { num: '03', icon: '🔍', title: 'Pecahkan Tantangan', desc: 'Jawab pertanyaan analisis setiap adegan untuk mengumpulkan poin detektif dan membuka adegan berikutnya.' },
+          { num: '04', icon: '🧩', title: 'Susun Papan Storyboard', desc: 'Urutkan kartu adegan sesuai kronologi alur cerita dan pasangkan unsur intrinsik yang tepat pada setiap frame.' },
+          { num: '05', icon: '🏆', title: 'Evaluasi & Sertifikat', desc: 'Selesaikan 10 soal evaluasi akhir HOTS untuk memperoleh predikat kelulusan dan laporan hasil belajar.' }
+        ];
+
+        this.viewport.innerHTML = `
+          <div class="max-w-5xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-cyan-400/25">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-700/70">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Panduan Operasional Detektif</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Petunjuk Bermain & Belajar</h2>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="app.navigate('opening')" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600">← Beranda</button>
+                  <button onclick="app.navigate('objectives')" class="btn-3d btn-cyan px-5 py-2 rounded-xl text-xs font-bold">Lanjut: Tujuan →</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                ${steps.map(s => `
+                  <div class="glass-card-3d rounded-2xl p-5 relative overflow-hidden">
+                    <span class="absolute top-3 right-4 font-display text-3xl font-extrabold text-white/10">${s.num}</span>
+                    <div class="text-3xl mb-3">${s.icon}</div>
+                    <h3 class="font-display text-base sm:text-lg font-bold text-cyan-300 mb-1.5">${s.title}</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${s.desc}</p>
+                  </div>
+                `).join('')}
+
+                <!-- Interactive Controls Tip Card -->
+                <div class="glass-card-3d rounded-2xl p-5 border-gold-400/40 bg-gradient-to-br from-amber-500/10 to-royal-900/40">
+                  <div class="text-3xl mb-3">🎮</div>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-gold-400 mb-1.5">Kontrol Kamera & Audio 3D</h3>
+                  <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5">
+                    <li>• <strong>Geser Layar / Mouse:</strong> Memutar sudut pandang ruang 3D.</li>
+                    <li>• <strong>Klik Kristal Emas:</strong> Mengungkap bukti tersembunyi di TKP.</li>
+                    <li>• <strong>Tombol Suara:</strong> Mendengarkan narasi cerita Bahasa Indonesia.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <button onclick="app.navigate('objectives')" class="btn-3d btn-gold px-7 py-3.5 rounded-2xl font-display font-bold text-sm">
+                  Lanjut ke Tujuan Pembelajaran →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * STAGE 3: HALAMAN TUJUAN PEMBELAJARAN
+       */
+      renderObjectivesScreen() {
+        const specificObjectives = [
+          'Mengidentifikasi tema utama cerita berdasarkan rangkaian peristiwa dan penyelesaian konflik.',
+          'Menentukan tokoh (protagonis, antagonis, tritagonis) serta penokohan berdasarkan dialog dan perilaku tokoh.',
+          'Mengidentifikasi tahapan alur/plot cerita (orientasi, komplikasi, klimaks, resolusi).',
+          'Menentukan latar tempat, latar waktu, dan latar suasana dari petunjuk visual maupun narasi.',
+          'Mengidentifikasi sudut pandang (point of view) serta majas/gaya bahasa yang digunakan pengarang.',
+          'Menyimpulkan amanat atau pesan moral yang terkandung dalam teks narasi.',
+          'Menghubungkan bukti konkret pada adegan storyboard dengan unsur intrinsik yang relevan.'
+        ];
+
+        this.viewport.innerHTML = `
+          <div class="max-w-5xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-royal-400/30">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-700/70">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Capaian Pembelajaran Kurikulum SMP Kelas IX</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Tujuan Pembelajaran</h2>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="app.navigate('instructions')" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600">← Petunjuk</button>
+                  <button onclick="app.navigate('materials')" class="btn-3d btn-cyan px-5 py-2 rounded-xl text-xs font-bold">Lanjut: Materi →</button>
+                </div>
+              </div>
+
+              <!-- General Objective Banner -->
+              <div class="bg-gradient-to-r from-royal-900/90 via-navy-800/90 to-cyan-950/90 border border-cyan-400/40 rounded-2xl p-5 sm:p-6 mb-6 shadow-lg">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-2xl flex-shrink-0">🎯</div>
+                  <div>
+                    <h3 class="font-display text-sm sm:text-base font-bold uppercase tracking-wide text-gold-400 mb-1">Tujuan Umum</h3>
+                    <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                      Peserta didik mampu memahami, mengidentifikasi, menganalisis, dan menentukan <strong>8 unsur intrinsik dalam teks narasi</strong> secara kritis melalui eksplorasi cerita animasi 3D dan permainan penyusunan storyboard interaktif.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 7 Specific Objectives -->
+              <h3 class="font-display text-sm font-bold uppercase tracking-wider text-cyan-400 mb-3">Tujuan Khusus (7 Indikator Kompetensi)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-7">
+                ${specificObjectives.map((obj, idx) => `
+                  <div class="glass-card-3d rounded-xl p-4 flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-display font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">${idx + 1}</span>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${obj}</p>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex justify-between items-center">
+                <button onclick="app.navigate('instructions')" class="px-5 py-3 rounded-xl bg-navy-800 text-xs sm:text-sm font-bold text-slate-300 border border-slate-700 hover:bg-navy-700">← Kembali</button>
+                <button onclick="app.navigate('materials')" class="btn-3d btn-gold px-7 py-3.5 rounded-2xl font-display font-bold text-sm">
+                  Buka Bekal Materi 8 Unsur Intrinsik →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * STAGE 4: HALAMAN PENGENALAN MATERI (8 UNSUR INTRINSIK INTERAKTIF)
+       */
+      renderMaterialsScreen() {
+        this.viewport.innerHTML = `
+          <div class="max-w-6xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-cyan-400/25">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-700/70">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Arsip Pengetahuan Detektif Sastra</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">8 Unsur Intrinsik Teks Narasi</h2>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1">Klik salah satu kartu unsur di bawah untuk memperdalam definisi, ciri-ciri, dan penerapannya dalam cerita.</p>
+                </div>
+                <div class="flex gap-2 flex-shrink-0">
+                  <button onclick="app.navigate('objectives')" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600">← Tujuan</button>
+                  <button onclick="app.navigate('mission-map')" class="btn-3d btn-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-display font-bold">Mulai Investigasi 3D →</button>
+                </div>
+              </div>
+
+              <!-- 8 Interactive Cards Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                ${INTRINSIC_ELEMENTS.map((el, index) => `
+                  <div onclick="app.openMaterialModal(${index})" class="glass-card-3d rounded-2xl p-5 cursor-pointer flex flex-col justify-between group border ${el.border}">
+                    <div>
+                      <div class="flex items-center justify-between mb-3">
+                        <span class="text-3xl group-hover:scale-110 transition-transform">${el.icon}</span>
+                        <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-gradient-to-r ${el.color} text-white shadow">${el.badge}</span>
+                      </div>
+                      <h3 class="font-display text-lg font-bold text-white group-hover:text-cyan-300 transition mb-2">${el.title}</h3>
+                      <p class="text-xs text-slate-300 line-clamp-3 leading-relaxed">${el.definition}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs font-bold text-cyan-400">
+                      <span>Pelajari Detail</span>
+                      <span class="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="bg-navy-900/80 border border-slate-700/70 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl">💡</span>
+                  <p class="text-xs sm:text-sm text-slate-300">Sudah memahami kedelapan unsur intrinsik? Sekarang saatnya terjun langsung ke lokasi cerita 3D!</p>
+                </div>
+                <button onclick="app.navigate('mission-map')" class="w-full sm:w-auto btn-3d btn-cyan px-6 py-3 rounded-xl font-display font-bold text-xs sm:text-sm whitespace-nowrap">
+                  Masuk Peta Misi 3D →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detail Material Modal -->
+          <div id="material-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-md">
+            <div id="material-modal-content" class="glass-panel max-w-xl w-full rounded-3xl p-6 sm:p-7 border border-cyan-400/50 shadow-2xl animate-slide-up"></div>
+          </div>
+        `;
+      }
+
+      openMaterialModal(index) {
+        this.sound.playClick();
+        const el = INTRINSIC_ELEMENTS[index];
+        const modal = document.getElementById('material-modal');
+        const content = document.getElementById('material-modal-content');
+        content.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-4xl">${el.icon}</span>
+              <div>
+                <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-full bg-gradient-to-r ${el.color} text-white">${el.badge}</span>
+                <h3 class="font-display text-2xl font-bold text-white mt-1">${el.title}</h3>
+              </div>
+            </div>
+            <button onclick="app.closeMaterialModal()" class="w-9 h-9 rounded-xl bg-navy-800 hover:bg-rose-600 text-slate-300 hover:text-white font-bold transition">✕</button>
+          </div>
+          
+          <div class="space-y-4 text-sm">
+            <div class="bg-navy-900/80 rounded-2xl p-4 border border-slate-700">
+              <h4 class="text-xs font-bold uppercase text-cyan-400 mb-1">Pengertian</h4>
+              <p class="text-slate-200 leading-relaxed">${el.definition}</p>
+            </div>
+
+            <div class="bg-navy-900/80 rounded-2xl p-4 border border-slate-700">
+              <h4 class="text-xs font-bold uppercase text-gold-400 mb-2">Jenis & Indikator Analisis</h4>
+              <ul class="space-y-1.5 text-slate-200 text-xs sm:text-sm">
+                ${el.indicators.map(ind => `<li class="flex items-start gap-2"><span class="text-cyan-400 font-bold">•</span><span>${ind}</span></li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="bg-royal-950/60 rounded-2xl p-4 border border-royal-400/40">
+              <h4 class="text-xs font-bold uppercase text-purple-300 mb-1">Contoh Penerapan dalam Cerita</h4>
+              <p class="text-slate-200 italic text-xs sm:text-sm leading-relaxed">"${el.example}"</p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-between items-center">
+            <button onclick="app.sound.speakIndonesian('${el.title}. ${el.definition}')" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center gap-2">
+              <span>🔊 Dengarkan Penjelasan</span>
+            </button>
+            <button onclick="app.closeMaterialModal()" class="btn-3d btn-cyan px-6 py-2.5 rounded-xl text-xs font-bold">Mengerti ✓</button>
+          </div>
+        `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      closeMaterialModal() {
+        this.sound.playClick();
+        this.sound.stopSpeech();
+        const modal = document.getElementById('material-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      /**
+       * STAGE 5: HALAMAN PEMILIHAN MISI / PETA PETUALANGAN
+       */
+      toggleFreeMode() {
+        this.state.freeMode = !this.state.freeMode;
+        this.saveState();
+        this.showToast(
+          this.state.freeMode
+            ? 'Mode Bebas / Guru Aktif: Semua adegan & tantangan terbuka!'
+            : 'Mode Petualangan Berurutan Aktif.',
+          'info'
+        );
+        this.renderMissionMapScreen();
+      }
+
+      renderMissionMapScreen() {
+        const allScenesDone = this.state.completedScenes.length >= 5;
+
+        this.viewport.innerHTML = `
+          <div class="max-w-6xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-cyan-400/30">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-700/70">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Kasus: "Misteri Kotak Waktu di Perpustakaan Tua"</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Peta Investigasi & Pemilihan Misi</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="app.toggleFreeMode()" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${this.state.freeMode ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-navy-800 border-slate-600 text-slate-300'}">
+                    ${this.state.freeMode ? '🔓 Mode Bebas: AKTIF' : '🔒 Mode Berurutan'}
+                  </button>
+                  <button onclick="app.navigate('materials')" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600">📚 Materi</button>
+                </div>
+              </div>
+
+              <!-- 5 Story Scenes Grid -->
+              <h3 class="font-display text-xs font-bold uppercase tracking-wider text-gold-400 mb-3">Tahap 1: Investigasi 5 Adegan Animasi 3D</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-7">
+                ${STORY_SCENES.map((scene) => {
+                  const isCompleted = this.state.completedScenes.includes(scene.id);
+                  const isUnlocked = this.state.freeMode || scene.id === 1 || this.state.completedScenes.includes(scene.id - 1);
+                  return `
+                    <div onclick="${isUnlocked ? `app.navigate('story-stage', { sceneId: ${scene.id}, mode: 'watch' })` : `app.showToast('Selesaikan Adegan ${scene.id - 1} terlebih dahulu, atau aktifkan Mode Bebas!', 'warning')`}"
+                      class="glass-card-3d rounded-2xl p-4 flex flex-col justify-between cursor-pointer relative ${!isUnlocked ? 'opacity-55 grayscale' : ''}">
+                      <div>
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="text-[11px] font-bold text-cyan-400">${scene.sceneNumber}</span>
+                          <span class="text-base">${isCompleted ? '⭐' : (isUnlocked ? '🎬' : '🔒')}</span>
+                        </div>
+                        <h4 class="font-display text-base font-bold text-white mb-1 leading-snug">${scene.title}</h4>
+                        <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md border ${scene.badgeColor} mb-2">${scene.intrinsicFocus}</span>
+                        <p class="text-[11px] text-slate-400">Tahap: ${scene.plotStage}</p>
+                      </div>
+                      <div class="mt-4 pt-2.5 border-t border-slate-700/60 flex items-center justify-between text-xs font-bold ${isCompleted ? 'text-emerald-400' : 'text-gold-400'}">
+                        <span>${isCompleted ? 'Selesai ✓' : (isUnlocked ? 'Masuk 3D →' : 'Terkunci')}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Tahap 2 & 3: Game Storyboard & Evaluasi Akhir -->
+              <h3 class="font-display text-xs font-bold uppercase tracking-wider text-cyan-400 mb-3">Tahap 2 & 3: Game Storyboard & Evaluasi Akhir</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Game Storyboard Completion Card -->
+                <div onclick="${(allScenesDone || this.state.freeMode) ? `app.navigate('storyboard-game')` : `app.showToast('Selesaikan ke-5 Adegan 3D terlebih dahulu untuk membuka Papan Storyboard!', 'warning')`}"
+                  class="glass-card-3d rounded-2xl p-5 border-gold-400/40 cursor-pointer flex items-center justify-between gap-4 ${!(allScenesDone || this.state.freeMode) ? 'opacity-60' : ''}">
+                  <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-2xl flex-shrink-0">🧩</div>
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Misi Utama Storyboard</span>
+                      <h4 class="font-display text-lg font-bold text-white">Papan Susun Storyboard 3D</h4>
+                      <p class="text-xs text-slate-300 mt-1">Urutkan 5 adegan sesuai struktur alur dan pasangkan label unsur intrinsik yang tepat.</p>
+                    </div>
+                  </div>
+                  <span class="text-sm font-bold ${this.state.storyboardCompleted ? 'text-emerald-400' : 'text-gold-400'} whitespace-nowrap">
+                    ${this.state.storyboardCompleted ? 'Tuntas ★' : ((allScenesDone || this.state.freeMode) ? 'Mainkan →' : '🔒')}
+                  </span>
+                </div>
+
+                <!-- Final Evaluation Exam Card -->
+                <div onclick="${(this.state.storyboardCompleted || this.state.freeMode) ? `app.navigate('final-exam')` : `app.showToast('Selesaikan Game Storyboard terlebih dahulu untuk membuka Evaluasi Akhir!', 'warning')`}"
+                  class="glass-card-3d rounded-2xl p-5 border-cyan-400/40 cursor-pointer flex items-center justify-between gap-4 ${!(this.state.storyboardCompleted || this.state.freeMode) ? 'opacity-60' : ''}">
+                  <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-2xl flex-shrink-0">🎓</div>
+                    <div>
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Ujian Sertifikasi Detektif</span>
+                      <h4 class="font-display text-lg font-bold text-white">Evaluasi Akhir (10 Soal HOTS)</h4>
+                      <p class="text-xs text-slate-300 mt-1">Uji penguasaan seluruh 8 unsur intrinsik dan raih sertifikat hasil belajar.</p>
+                    </div>
+                  </div>
+                  <span class="text-sm font-bold ${this.state.examCompleted ? 'text-emerald-400' : 'text-cyan-400'} whitespace-nowrap">
+                    ${this.state.examCompleted ? 'Lihat Hasil →' : ((this.state.storyboardCompleted || this.state.freeMode) ? 'Mulai →' : '🔒')}
+                  </span>
+                </div>
+              </div>
+
+              ${this.state.examCompleted ? `
+                <div class="mt-5 text-center">
+                  <button onclick="app.navigate('results')" class="btn-3d btn-gold px-6 py-3 rounded-xl font-display font-bold text-xs sm:text-sm">
+                    🏆 Buka Dashboard Hasil & Sertifikat Belajar
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * STAGE 6 & 7: 3D STORY STAGE & DETECTIVE CHALLENGES
+       */
+      onClueDiscovered(sceneId, clueData) {
+        if (!this.state.discoveredClues[clueData.id]) {
+          this.state.discoveredClues[clueData.id] = true;
+          this.state.score += 5;
+          this.saveState();
+          this.sound.playClueFound();
+          this.showToast(`🔍 Petunjuk Ditemukan (+5 Poin): ${clueData.name}`, 'success');
+        } else {
+          this.sound.playClick();
+        }
+        this.setGuideMessage(`Petunjuk "${clueData.name}": ${clueData.hint}`);
+        this.toggleGuideBubble(true);
+        if (this.currentScreen === 'story-stage') {
+          this.renderStoryStageScreen();
+        }
+      }
+
+      playSceneNarration() {
+        const scene = STORY_SCENES.find(s => s.id === this.activeSceneId);
+        if (!scene) return;
+        const fullScript = `${scene.title}. ${scene.narrativeText} ` +
+          scene.dialogues.map(d => `${d.speaker} berkata: ${d.line.replace(/"/g, '')}`).join(' ');
+        this.showToast('🔊 Memutar narasi suara cerita...', 'info');
+        this.sound.speakIndonesian(fullScript);
+      }
+
+      toggleScenePause() {
+        this.engine3D.isPaused = !this.engine3D.isPaused;
+        this.showToast(this.engine3D.isPaused ? '⏸ Animasi 3D Dijeda' : '▶ Animasi 3D Dilanjutkan', 'info');
+        this.renderStoryStageScreen();
+      }
+
+      renderStoryStageScreen() {
+        const scene = STORY_SCENES.find(s => s.id === this.activeSceneId) || STORY_SCENES[0];
+        const discoveredCount = scene.clues3D.filter(c => this.state.discoveredClues[c.id]).length;
+
+        if (this.sceneViewMode === 'watch') {
+          // Cinematic Split Layout: Top/Left clear for 3D Canvas, Bottom/Right Glass Story Panel
+          this.viewport.innerHTML = `
+            <div class="w-full flex flex-col lg:flex-row items-stretch justify-between gap-4 min-h-[76vh] pointer-events-none">
+              
+              <!-- Left/Top Transparent 3D Viewport Controls Overlay -->
+              <div class="flex-1 flex flex-col justify-between min-h-[300px] sm:min-h-[380px]">
+                <!-- Top Stage Header Bar -->
+                <div class="pointer-events-auto glass-panel rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 border-cyan-400/30">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2.5 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">${scene.sceneNumber}</span>
+                      <span class="px-2.5 py-0.5 rounded-md border ${scene.badgeColor} text-[11px] font-bold">Fokus: ${scene.intrinsicFocus}</span>
+                    </div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-white mt-1">${scene.title}</h2>
+                  </div>
+
+                  <!-- 3D Camera & Playback Controls -->
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="app.playSceneNarration()" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1 shadow">
+                      <span>🔊 Narasi</span>
+                    </button>
+                    <button onclick="app.toggleScenePause()" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-slate-200 text-xs font-bold">
+                      ${this.engine3D.isPaused ? '▶ Lanjut' : '⏸ Jeda'}
+                    </button>
+                    <button onclick="app.engine3D.setCameraPreset('wide')" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-slate-300 text-xs" title="Kamera Luas">🎥 Luas</button>
+                    <button onclick="app.engine3D.setCameraPreset('closeup')" class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-slate-300 text-xs" title="Kamera Tokoh">👤 Tokoh</button>
+                  </div>
+                </div>
+
+                <!-- Bottom 3D Clues Discovery Bar -->
+                <div class="pointer-events-auto glass-panel rounded-2xl p-3 mt-auto border-gold-400/30">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold text-gold-400 flex items-center gap-1.5">
+                      <span>✨ Petunjuk TKP 3D (${discoveredCount}/${scene.clues3D.length} Ditemukan)</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400">Klik kristal emas di layar 3D atau tombol petunjuk:</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${scene.clues3D.map(c => {
+                      const found = !!this.state.discoveredClues[c.id];
+                      return `
+                        <button onclick='app.onClueDiscovered(${scene.id}, ${JSON.stringify(c).replace(/'/g, "&apos;")})'
+                          class="text-left px-3 py-2 rounded-xl border text-xs transition ${found ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-navy-900/80 border-amber-400/40 text-amber-200 hover:bg-amber-500/15'}">
+                          <div class="font-bold truncate">${found ? '✅' : '🔶'} ${c.name}</div>
+                          <div class="text-[10px] opacity-80 truncate">${found ? c.hint : 'Klik untuk analisis bukti'}</div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Story Narrative & Dialogue Card -->
+              <div class="pointer-events-auto w-full lg:w-[430px] glass-panel rounded-3xl p-5 flex flex-col justify-between border-royal-400/30 animate-slide-up">
+                <div>
+                  <div class="flex items-center justify-between text-xs text-slate-400 mb-3 pb-2 border-b border-slate-700/70">
+                    <span>📍 ${scene.settingInfo.tempat}</span>
+                    <span>🕒 ${scene.settingInfo.waktu}</span>
+                  </div>
+
+                  <!-- Narrative Box -->
+                  <div class="bg-navy-900/85 rounded-2xl p-4 border border-slate-700/80 mb-4">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400 block mb-1">Narasi Cerita</span>
+                    <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${scene.narrativeText}</p>
+                  </div>
+
+                  <!-- Character Dialogues -->
+                  <div class="space-y-2.5 mb-4 max-h-56 overflow-y-auto pr-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400 block">Dialog Tokoh</span>
+                    ${scene.dialogues.map(d => `
+                      <div class="bg-navy-800/80 rounded-xl p-3 border border-slate-700/60">
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="text-xs font-bold ${d.color}">${d.speaker}</span>
+                          <span class="text-[10px] px-2 py-0.5 rounded bg-navy-950 text-slate-400">${d.role}</span>
+                        </div>
+                        <p class="text-xs text-slate-200 italic leading-relaxed">${d.line}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-3 border-t border-slate-700/70 flex flex-col gap-2">
+                  <button onclick="app.startSceneChallenge()" class="w-full btn-3d btn-gold py-3.5 px-5 rounded-2xl font-display font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2">
+                    <span>🕵️ Tantangan Detektif Adegan ${scene.id} →</span>
+                  </button>
+                  <div class="flex gap-2">
+                    <button onclick="app.navigate('mission-map')" class="flex-1 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600">🗺️ Peta Misi</button>
+                    <button onclick="app.openMaterialModal(${scene.id === 1 ? 4 : scene.id === 2 ? 2 : scene.id === 3 ? 3 : scene.id === 4 ? 0 : 7})" class="flex-1 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-cyan-300 border border-cyan-500/40">💡 Cek Materi</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // DETECTIVE CHALLENGE VIEW FOR CURRENT SCENE
+          const qObj = scene.challenge.questions[this.activeQuestionIdx];
+          const totalQ = scene.challenge.questions.length;
+
+          this.viewport.innerHTML = `
+            <div class="max-w-3xl mx-auto w-full animate-slide-up">
+              <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-gold-400/40 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/70">
+                  <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Tantangan Detektif • ${scene.sceneNumber}</span>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${scene.title}</h2>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-royal-600/30 border border-royal-400/50 text-xs font-bold text-purple-200">
+                      Pertanyaan ${this.activeQuestionIdx + 1} / ${totalQ}
+                    </span>
+                    <button onclick="app.backToWatchScene()" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-cyan-300 border border-slate-600">
+                      👁️ Lihat Adegan 3D
+                    </button>
+                  </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-cyan-300 font-medium mb-4">${scene.challenge.instruction}</p>
+
+                <!-- Question Box -->
+                <div class="bg-navy-900/90 border border-slate-700 rounded-2xl p-5 mb-5">
+                  <p class="text-sm sm:text-base font-semibold text-white leading-relaxed">${qObj.q}</p>
+                </div>
+
+                <!-- Multiple Choice Options -->
+                <div class="space-y-3 mb-6">
+                  ${qObj.options.map((opt, idx) => {
+                    const letters = ['A', 'B', 'C', 'D'];
+                    let styleClass = 'bg-navy-800/80 border-slate-600/80 hover:border-cyan-400 text-slate-200';
+                    if (this.feedbackState) {
+                      if (idx === qObj.correct) {
+                        styleClass = 'bg-emerald-500/25 border-emerald-400 text-emerald-100';
+                      } else if (idx === this.selectedOption && !this.feedbackState.isCorrect) {
+                        styleClass = 'bg-rose-500/25 border-rose-400 text-rose-100';
+                      }
+                    } else if (this.selectedOption === idx) {
+                      styleClass = 'bg-cyan-500/20 border-cyan-400 text-white';
+                    }
+
+                    return `
+                      <button onclick="app.selectChallengeOption(${idx})" ${this.feedbackState && this.feedbackState.isCorrect ? 'disabled' : ''}
+                        class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 cursor-pointer ${styleClass}">
+                        <span class="w-7 h-7 rounded-lg bg-navy-950/80 border border-slate-600 flex items-center justify-center font-display font-bold text-xs flex-shrink-0 mt-0.5">${letters[idx]}</span>
+                        <span class="text-xs sm:text-sm font-medium leading-relaxed">${opt}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Educational Feedback Box -->
+                ${this.feedbackState ? `
+                  <div class="rounded-2xl p-5 mb-6 border-2 animate-slide-up ${this.feedbackState.isCorrect ? 'bg-emerald-950/80 border-emerald-400 text-emerald-100' : 'bg-amber-950/80 border-amber-400 text-amber-100'}">
+                    <div class="flex items-center gap-2 font-display font-bold text-base mb-1.5">
+                      <span>${this.feedbackState.isCorrect ? '🎉 Analisis Tepat! (+15 Poin)' : '🔍 Petunjuk Investigasi'}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm leading-relaxed mb-2">
+                      ${this.feedbackState.isCorrect ? this.feedbackState.explanation : `Jawabanmu belum tepat. <strong>Petunjuk Detektif:</strong> ${this.feedbackState.hint}`}
+                    </p>
+                  </div>
+                ` : ''}
+
+                <!-- Challenge Action Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <button onclick="app.backToWatchScene()" class="px-4 py-2.5 rounded-xl bg-navy-800 text-xs font-bold text-slate-300 border border-slate-600">← Kembali ke Adegan</button>
+                  
+                  ${!this.feedbackState || !this.feedbackState.isCorrect ? `
+                    <button onclick="app.submitChallengeAnswer()" class="btn-3d btn-gold px-7 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm">
+                      Periksa Jawaban Detektif ✓
+                    </button>
+                  ` : `
+                    <button onclick="app.nextChallengeStep()" class="btn-3d btn-cyan px-7 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm">
+                      ${this.activeQuestionIdx + 1 < totalQ ? 'Pertanyaan Berikutnya →' : (scene.id < 5 ? `Lanjut ke Adegan ${scene.id + 1} →` : 'Lanjut ke Papan Storyboard 🧩 →')}
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      startSceneChallenge() {
+        this.sound.playClick();
+        this.sound.stopSpeech();
+        this.sceneViewMode = 'challenge';
+        this.activeQuestionIdx = 0;
+        this.selectedOption = null;
+        this.feedbackState = null;
+        this.renderStoryStageScreen();
+      }
+
+      backToWatchScene() {
+        this.sound.playClick();
+        this.sceneViewMode = 'watch';
+        this.renderStoryStageScreen();
+      }
+
+      selectChallengeOption(idx) {
+        if (this.feedbackState && this.feedbackState.isCorrect) return;
+        this.sound.playClick();
+        this.selectedOption = idx;
+        this.feedbackState = null;
+        this.renderStoryStageScreen();
+      }
+
+      submitChallengeAnswer() {
+        if (this.selectedOption === null) {
+          this.showToast('Pilih salah satu jawaban (A, B, C, atau D) terlebih dahulu!', 'warning');
+          return;
+        }
+        const scene = STORY_SCENES.find(s => s.id === this.activeSceneId);
+        const qObj = scene.challenge.questions[this.activeQuestionIdx];
+        const isCorrect = this.selectedOption === qObj.correct;
+
+        this.recordMastery(scene.intrinsicFocus, isCorrect);
+
+        if (isCorrect) {
+          this.sound.playSuccess();
+          this.state.score += 15;
+          this.state.correctCount += 1;
+          this.state.hp = Math.min(1000, (this.state.hp || 1000) + 50);
+          this.feedbackState = { isCorrect: true, explanation: qObj.explanation };
+        } else {
+          this.sound.playError();
+          this.state.wrongCount += 1;
+          this.state.hp = Math.max(150, (this.state.hp || 1000) - 100);
+          this.feedbackState = { isCorrect: false, hint: qObj.hint };
+        }
+        this.saveState();
+        this.renderStoryStageScreen();
+      }
+
+      nextChallengeStep() {
+        this.sound.playClick();
+        const scene = STORY_SCENES.find(s => s.id === this.activeSceneId);
+        if (this.activeQuestionIdx + 1 < scene.challenge.questions.length) {
+          this.activeQuestionIdx += 1;
+          this.selectedOption = null;
+          this.feedbackState = null;
+          this.renderStoryStageScreen();
+        } else {
+          // Mark Scene Completed
+          if (!this.state.completedScenes.includes(scene.id)) {
+            this.state.completedScenes.push(scene.id);
+            this.state.score += 10;
+            this.saveState();
+          }
+          if (scene.id < 5) {
+            this.navigate('story-stage', { sceneId: scene.id + 1, mode: 'watch' });
+          } else {
+            this.showToast('🎉 Seluruh 5 Adegan 3D Selesai! Saatnya menyusun Papan Storyboard!', 'success');
+            this.navigate('storyboard-game');
+          }
+        }
+      }
+
+      /**
+       * STAGE 7B: GAME STORYBOARD COMPLETION (DRAG & DROP + CLICK ACCESSIBILITY)
+       */
+      initStoryboardGame() {
+        if (this.shuffledScenes.length === 0) {
+          this.shuffledScenes = [...STORY_SCENES].sort(() => Math.random() - 0.5);
+        }
+        this.selectedStoryboardCard = null;
+        this.storyboardFeedback = null;
+      }
+
+      renderStoryboardScreen() {
+        const intrinsicTagsList = [
+          'Latar & Sudut Pandang',
+          'Tokoh & Penokohan',
+          'Alur (Komplikasi) & Konflik Batin',
+          'Tema & Bukti Tekstual',
+          'Amanat (Pesan Moral)'
+        ];
+
+        this.viewport.innerHTML = `
+          <div class="max-w-6xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-gold-400/35">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-700/70">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Permainan Utama Storyboard</span>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Susun Papan Storyboard & Unsur Intrinsik</h2>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    <strong>Cara Bermain:</strong> Seret (<em>drag & drop</em>) atau <strong>klik kartu adegan</strong> di bawah lalu klik kotak urutan <strong>Frame 1–5</strong>, kemudian pilih label Unsur Intrinsik yang sesuai!
+                  </p>
+                </div>
+                <button onclick="app.navigate('mission-map')" class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600 self-start">← Peta Misi</button>
+              </div>
+
+              <!-- Shuffled Scene Cards Deck -->
+              <div class="bg-navy-900/80 border border-slate-700/80 rounded-2xl p-4 mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-2.5">Kartu Adegan Acak (Seret atau Klik Kartu untuk Memilih)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  ${this.shuffledScenes.map(sc => {
+                    const isPlaced = this.storyboardSlots.includes(sc.id);
+                    const isSelected = this.selectedStoryboardCard === sc.id;
+                    return `
+                      <div draggable="${!isPlaced}"
+                        ondragstart="app.onDragStartStoryboard(event, ${sc.id})"
+                        onclick="${!isPlaced ? `app.onSelectStoryboardCard(${sc.id})` : ''}"
+                        class="p-3 rounded-xl border-2 transition select-none ${isPlaced ? 'opacity-35 border-slate-700 bg-navy-950 cursor-not-allowed' : (isSelected ? 'border-gold-400 bg-amber-500/20 scale-[1.02] cursor-pointer shadow-lg' : 'border-cyan-500/40 bg-navy-800 hover:border-cyan-400 cursor-grab')}">
+                        <div class="text-[10px] font-bold text-cyan-400 mb-0.5">Kartu Adegan</div>
+                        <div class="font-display text-xs sm:text-sm font-bold text-white leading-snug">${sc.title}</div>
+                        <div class="text-[10px] text-slate-400 mt-1 line-clamp-2">${sc.settingInfo.tempat}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- 5 Storyboard Target Slots (Chronological Plot 1 to 5) -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+                ${[0, 1, 2, 3, 4].map(slotIdx => {
+                  const placedSceneId = this.storyboardSlots[slotIdx];
+                  const placedScene = placedSceneId ? STORY_SCENES.find(s => s.id === placedSceneId) : null;
+                  const stageLabels = ['1. Orientasi', '2. Awal Konflik', '3. Komplikasi', '4. Klimaks', '5. Resolusi'];
+                  return `
+                    <div ondragover="event.preventDefault()"
+                      ondrop="app.onDropStoryboardSlot(event, ${slotIdx})"
+                      onclick="app.onClickStoryboardSlot(${slotIdx})"
+                      class="glass-card-3d rounded-2xl p-3.5 border-2 border-dashed ${placedScene ? 'border-cyan-400 bg-cyan-950/20' : 'border-slate-600 hover:border-gold-400'} flex flex-col justify-between min-h-[210px] cursor-pointer">
+                      <div>
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="text-xs font-display font-bold text-gold-400">${stageLabels[slotIdx]}</span>
+                          ${placedScene ? `<button onclick="event.stopPropagation(); app.removeStoryboardSlot(${slotIdx})" class="text-xs text-rose-400 hover:text-rose-300 font-bold" title="Keluarkan kartu">✕</button>` : ''}
+                        </div>
+
+                        ${placedScene ? `
+                          <div class="bg-navy-900/90 rounded-xl p-2.5 border border-cyan-500/40 mb-3">
+                            <div class="text-[10px] font-bold text-cyan-300">Frame #${slotIdx + 1}</div>
+                            <div class="font-display text-xs sm:text-sm font-bold text-white mt-0.5">${placedScene.title}</div>
+                            <p class="text-[10px] text-slate-400 mt-1">${placedScene.settingInfo.waktu}</p>
+                          </div>
+                        ` : `
+                          <div class="h-24 rounded-xl bg-navy-950/60 border border-slate-800 flex flex-col items-center justify-center text-center p-2 mb-3">
+                            <span class="text-xl opacity-50">📥</span>
+                            <span class="text-[11px] text-slate-400 mt-1">${this.selectedStoryboardCard ? 'Klik untuk taruh kartu di sini' : 'Taruh Kartu Adegan #' + (slotIdx + 1)}</span>
+                          </div>
+                        `}
+                      </div>
+
+                      <!-- Intrinsic Element Tag Selector for this Frame -->
+                      <div onclick="event.stopPropagation()">
+                        <label class="block text-[10px] font-bold uppercase text-purple-300 mb-1">Unsur Intrinsik Frame:</label>
+                        <select onchange="app.setStoryboardTag(${slotIdx}, this.value)" class="w-full bg-navy-950 border border-slate-600 rounded-lg px-2 py-1.5 text-[11px] text-white focus:border-cyan-400 focus:outline-none">
+                          <option value="">-- Pilih Unsur --</option>
+                          ${intrinsicTagsList.map(tag => `
+                            <option value="${tag}" ${this.storyboardTags[slotIdx] === tag ? 'selected' : ''}>${tag}</option>
+                          `).join('')}
+                        </select>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Storyboard Feedback Banner -->
+              ${this.storyboardFeedback ? `
+                <div class="rounded-2xl p-4 mb-5 border-2 ${this.storyboardFeedback.ok ? 'bg-emerald-950/85 border-emerald-400 text-emerald-100' : 'bg-amber-950/85 border-amber-400 text-amber-100'}">
+                  <p class="text-xs sm:text-sm font-medium">${this.storyboardFeedback.msg}</p>
+                </div>
+              ` : ''}
+
+              <!-- Footer Buttons -->
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="app.clearStoryboardAll()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-xs font-bold text-slate-300 border border-slate-600">
+                  🔄 Kosongkan Papan
+                </button>
+                <div class="flex gap-3">
+                  <button onclick="app.verifyStoryboard()" class="btn-3d btn-gold px-6 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm">
+                    Periksa Susunan Storyboard ✓
+                  </button>
+                  ${this.state.storyboardCompleted ? `
+                    <button onclick="app.navigate('final-exam')" class="btn-3d btn-cyan px-6 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm">
+                      Lanjut Evaluasi Akhir 🎓 →
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      onDragStartStoryboard(ev, sceneId) {
+        ev.dataTransfer.setData('text/plain', String(sceneId));
+        this.selectedStoryboardCard = sceneId;
+      }
+
+      onSelectStoryboardCard(sceneId) {
+        this.sound.playClick();
+        this.selectedStoryboardCard = this.selectedStoryboardCard === sceneId ? null : sceneId;
+        this.renderStoryboardScreen();
+      }
+
+      onDropStoryboardSlot(ev, slotIdx) {
+        ev.preventDefault();
+        const sceneId = parseInt(ev.dataTransfer.getData('text/plain'), 10);
+        if (!isNaN(sceneId)) {
+          this.placeCardInSlot(sceneId, slotIdx);
+        }
+      }
+
+      onClickStoryboardSlot(slotIdx) {
+        if (this.selectedStoryboardCard !== null) {
+          this.placeCardInSlot(this.selectedStoryboardCard, slotIdx);
+        }
+      }
+
+      placeCardInSlot(sceneId, slotIdx) {
+        this.sound.playClick();
+        // Remove if already in another slot
+        this.storyboardSlots = this.storyboardSlots.map(id => (id === sceneId ? null : id));
+        this.storyboardSlots[slotIdx] = sceneId;
+        this.selectedStoryboardCard = null;
+        this.storyboardFeedback = null;
+        this.renderStoryboardScreen();
+      }
+
+      removeStoryboardSlot(slotIdx) {
+        this.sound.playClick();
+        this.storyboardSlots[slotIdx] = null;
+        this.storyboardFeedback = null;
+        this.renderStoryboardScreen();
+      }
+
+      setStoryboardTag(slotIdx, val) {
+        this.storyboardTags[slotIdx] = val;
+        this.storyboardFeedback = null;
+      }
+
+      clearStoryboardAll() {
+        this.sound.playClick();
+        this.storyboardSlots = [null, null, null, null, null];
+        this.storyboardTags = [null, null, null, null, null];
+        this.selectedStoryboardCard = null;
+        this.storyboardFeedback = null;
+        this.renderStoryboardScreen();
+      }
+
+      verifyStoryboard() {
+        if (this.storyboardSlots.includes(null) || this.storyboardTags.some(t => !t)) {
+          this.showToast('Lengkapi seluruh 5 slot adegan DAN pilih label unsur intrinsik pada setiap frame!', 'warning');
+          return;
+        }
+
+        let correctFrames = 0;
+        for (let i = 0; i < 5; i++) {
+          const expectedScene = STORY_SCENES[i];
+          if (this.storyboardSlots[i] === expectedScene.id && this.storyboardTags[i] === expectedScene.intrinsicFocus) {
+            correctFrames++;
+          }
+        }
+
+        if (correctFrames === 5) {
+          this.sound.playSuccess();
+          if (!this.state.storyboardCompleted) {
+            this.state.storyboardCompleted = true;
+            this.state.score += 30;
+            this.state.correctCount += 5;
+          }
+          this.saveState();
+          this.storyboardFeedback = {
+            ok: true,
+            msg: '🎉 SEMPURNA! Kelima frame storyboard tersusun runtut sesuai alur maju (Orientasi → Awal Konflik → Komplikasi → Klimaks → Resolusi) dan seluruh unsur intrinsiknya tepat! (+30 Poin)'
+          };
+        } else {
+          this.sound.playError();
+          this.state.wrongCount += 1;
+          this.saveState();
+          this.storyboardFeedback = {
+            ok: false,
+            msg: `🔍 Baru ${correctFrames} dari 5 frame yang tepat urutan adegan dan label unsur intrinsiknya. Periksa kembali kronologi waktunya: Senja di Perpustakaan (1) → Meja Baca & Peta (2) → Lorong Lab Malam (3) → Ruang Arsip Buka Kotak (4) → Pagi di Taman Literasi (5).`
+          };
+        }
+        this.renderStoryboardScreen();
+      }
+
+      /**
+       * STAGE 8: EVALUASI AKHIR (10 SOAL HOTS)
+       */
+      renderFinalExamScreen() {
+        const q = FINAL_EXAM_QUESTIONS[this.examIndex];
+        const currentAns = this.examAnswers[this.examIndex];
+        const hasAnsweredCurrent = typeof currentAns === 'number';
+
+        this.viewport.innerHTML = `
+          <div class="max-w-3xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-cyan-400/35 shadow-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/70">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Evaluasi Akhir • Bahasa Indonesia IX</span>
+                  <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Ujian Kompetensi Unsur Intrinsik</h2>
+                </div>
+                <span class="px-3.5 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 font-display font-bold text-xs">
+                  Soal ${this.examIndex + 1} dari ${FINAL_EXAM_QUESTIONS.length}
+                </span>
+              </div>
+
+              <!-- Progress Dots -->
+              <div class="flex gap-1.5 mb-5">
+                ${FINAL_EXAM_QUESTIONS.map((_, i) => {
+                  const ans = this.examAnswers[i];
+                  let dotColor = 'bg-slate-700';
+                  if (typeof ans === 'number') {
+                    dotColor = ans === FINAL_EXAM_QUESTIONS[i].correct ? 'bg-emerald-400' : 'bg-rose-400';
+                  } else if (i === this.examIndex) {
+                    dotColor = 'bg-cyan-400';
+                  }
+                  return `<div class="h-2 flex-1 rounded-full ${dotColor} transition-all"></div>`;
+                }).join('')}
+              </div>
+
+              <div class="inline-block px-3 py-1 rounded-lg bg-royal-600/30 border border-royal-400/40 text-purple-200 text-xs font-bold mb-3">
+                Fokus Unsur: ${q.element}
+              </div>
+
+              <div class="bg-navy-900/90 border border-slate-700 rounded-2xl p-5 mb-5">
+                <p class="text-sm sm:text-base font-semibold text-white leading-relaxed">${q.question}</p>
+              </div>
+
+              <!-- Options -->
+              <div class="space-y-3 mb-6">
+                ${q.options.map((opt, idx) => {
+                  const letters = ['A', 'B', 'C', 'D'];
+                  let cls = 'bg-navy-800/80 border-slate-600 hover:border-cyan-400 text-slate-200';
+                  if (hasAnsweredCurrent) {
+                    if (idx === q.correct) {
+                      cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-100';
+                    } else if (idx === currentAns) {
+                      cls = 'bg-rose-500/25 border-rose-400 text-rose-100';
+                    } else {
+                      cls = 'bg-navy-900/50 border-slate-800 text-slate-400';
+                    }
+                  }
+                  return `
+                    <button onclick="app.answerExamQuestion(${idx})" ${hasAnsweredCurrent ? 'disabled' : ''}
+                      class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${cls}">
+                      <span class="w-7 h-7 rounded-lg bg-navy-950 border border-slate-600 flex items-center justify-center font-display font-bold text-xs flex-shrink-0 mt-0.5">${letters[idx]}</span>
+                      <span class="text-xs sm:text-sm font-medium leading-relaxed">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Immediate Educational Feedback -->
+              ${hasAnsweredCurrent ? `
+                <div class="rounded-2xl p-4 mb-6 border-2 animate-slide-up ${currentAns === q.correct ? 'bg-emerald-950/80 border-emerald-400 text-emerald-100' : 'bg-rose-950/80 border-rose-400 text-rose-100'}">
+                  <div class="font-display font-bold text-sm mb-1">
+                    ${currentAns === q.correct ? '✅ Jawaban Benar! (+10 Poin)' : '❌ Jawaban Belum Tepat'}
+                  </div>
+                  <p class="text-xs sm:text-sm leading-relaxed">${q.explanation}</p>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between">
+                <button onclick="app.prevExamQuestion()" ${this.examIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-navy-800 disabled:opacity-40 text-xs font-bold text-slate-300 border border-slate-600">
+                  ← Sebelumnya
+                </button>
+                ${hasAnsweredCurrent ? `
+                  <button onclick="app.nextExamQuestion()" class="btn-3d btn-gold px-7 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm">
+                    ${this.examIndex + 1 < FINAL_EXAM_QUESTIONS.length ? 'Soal Berikutnya →' : 'Selesaikan Evaluasi & Lihat Hasil 🏆'}
+                  </button>
+                ` : `<span class="text-xs text-slate-400">Pilih jawaban untuk melanjutkan</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      answerExamQuestion(idx) {
+        if (typeof this.examAnswers[this.examIndex] === 'number') return;
+        const q = FINAL_EXAM_QUESTIONS[this.examIndex];
+        this.examAnswers[this.examIndex] = idx;
+        const isCorrect = idx === q.correct;
+
+        this.recordMastery(q.element, isCorrect);
+
+        if (isCorrect) {
+          this.sound.playSuccess();
+          this.state.score += 10;
+          this.state.correctCount += 1;
+          this.state.hp = Math.min(1000, (this.state.hp || 1000) + 40);
+        } else {
+          this.sound.playError();
+          this.state.wrongCount += 1;
+          this.state.hp = Math.max(150, (this.state.hp || 1000) - 80);
+        }
+        this.saveState();
+        this.renderFinalExamScreen();
+      }
+
+      prevExamQuestion() {
+        if (this.examIndex > 0) {
+          this.sound.playClick();
+          this.examIndex--;
+          this.renderFinalExamScreen();
+        }
+      }
+
+      nextExamQuestion() {
+        this.sound.playClick();
+        if (this.examIndex + 1 < FINAL_EXAM_QUESTIONS.length) {
+          this.examIndex++;
+          this.renderFinalExamScreen();
+        } else {
+          // Calculate final exam score on 0-100 scale
+          let correctExam = 0;
+          FINAL_EXAM_QUESTIONS.forEach((q, i) => {
+            if (this.examAnswers[i] === q.correct) correctExam++;
+          });
+          this.state.examCompleted = true;
+          this.state.examScore = Math.round((correctExam / FINAL_EXAM_QUESTIONS.length) * 100);
+          this.saveState();
+          this.sound.playSuccess();
+          this.navigate('results');
+        }
+      }
+
+      /**
+       * STAGE 9: HALAMAN HASIL, SKOR, DAN REFLEKSI PEMBELAJARAN
+       */
+      renderResultsScreen() {
+        const totalAnswered = this.state.correctCount + this.state.wrongCount;
+        const accuracyPct = totalAnswered > 0 ? Math.round((this.state.correctCount / totalAnswered) * 100) : 0;
+        const finalGrade = this.state.examCompleted ? this.state.examScore : accuracyPct;
+
+        let predicate = 'Perlu Bimbingan';
+        let badgeTitle = 'Calon Detektif Sastra';
+        let predicateColor = 'text-rose-400 border-rose-400/50 bg-rose-500/15';
+
+        if (finalGrade >= 90) {
+          predicate = 'Sangat Baik';
+          badgeTitle = 'Detektif Utama Sastra 🏅';
+          predicateColor = 'text-gold-400 border-gold-400/60 bg-amber-500/20';
+        } else if (finalGrade >= 80) {
+          predicate = 'Baik';
+          badgeTitle = 'Detektif Senior 🥈';
+          predicateColor = 'text-cyan-400 border-cyan-400/50 bg-cyan-500/15';
+        } else if (finalGrade >= 70) {
+          predicate = 'Cukup';
+          badgeTitle = 'Detektif Muda 🥉';
+          predicateColor = 'text-emerald-400 border-emerald-400/50 bg-emerald-500/15';
+        }
+
+        // Identify weak elements for personalized study recommendation
+        const weakElements = Object.entries(this.state.elementMastery)
+          .filter(([_, stat]) => stat.total > 0 && (stat.correct / stat.total) < 0.7)
+          .map(([name]) => name);
+
+        this.viewport.innerHTML = `
+          <div class="max-w-5xl mx-auto w-full animate-slide-up">
+            <div class="glass-panel rounded-3xl p-6 sm:p-9 border border-gold-400/40 shadow-2xl">
+              <!-- Certificate Header -->
+              <div class="text-center border-b border-slate-700/70 pb-6 mb-6">
+                <span class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${predicateColor} mb-3">
+                  Predikat: ${predicate} • ${badgeTitle}
+                </span>
+                <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white print-dark-text">
+                  Laporan Hasil Belajar & Sertifikat Detektif
+                </h2>
+                <p class="text-sm text-slate-300 print-dark-text mt-1">
+                  Peserta Didik: <strong class="text-cyan-400 print-dark-text">${this.state.studentName || 'Detektif Siswa'}</strong> • Kelas <strong class="text-gold-400 print-dark-text">${this.state.studentClass}</strong>
+                </p>
+              </div>
+
+              <!-- Key Metrics Dashboard -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-7">
+                <div class="glass-card-3d rounded-2xl p-4 text-center">
+                  <span class="text-xs text-slate-400 print-dark-text block">Nilai Evaluasi Akhir</span>
+                  <span class="font-display text-3xl sm:text-4xl font-extrabold text-gold-400 print-dark-text mt-1 block">${finalGrade}</span>
+                  <span class="text-[11px] text-slate-400">Skala 0 – 100</span>
+                </div>
+                <div class="glass-card-3d rounded-2xl p-4 text-center">
+                  <span class="text-xs text-slate-400 print-dark-text block">Total Poin Game</span>
+                  <span class="font-display text-3xl sm:text-4xl font-extrabold text-cyan-400 print-dark-text mt-1 block">${this.state.score}</span>
+                  <span class="text-[11px] text-slate-400">Poin Investigasi</span>
+                </div>
+                <div class="glass-card-3d rounded-2xl p-4 text-center">
+                  <span class="text-xs text-slate-400 print-dark-text block">Jawaban Benar / Salah</span>
+                  <span class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400 print-dark-text mt-1.5 block">${this.state.correctCount} <span class="text-slate-500 text-lg">/</span> <span class="text-rose-400">${this.state.wrongCount}</span></span>
+                  <span class="text-[11px] text-slate-400">Akurasi ${accuracyPct}%</span>
+                </div>
+                <div class="glass-card-3d rounded-2xl p-4 text-center">
+                  <span class="text-xs text-slate-400 print-dark-text block">Adegan 3D Tuntas</span>
+                  <span class="font-display text-3xl sm:text-4xl font-extrabold text-purple-400 print-dark-text mt-1 block">${this.state.completedScenes.length}/5</span>
+                  <span class="text-[11px] text-slate-400">Storyboard: ${this.state.storyboardCompleted ? 'Selesai' : 'Belum'}</span>
+                </div>
+              </div>
+
+              <!-- Per-Element Mastery Breakdown & Recommendations -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-7">
+                <div class="bg-navy-900/80 border border-slate-700/80 rounded-2xl p-5">
+                  <h3 class="font-display text-sm font-bold uppercase tracking-wider text-cyan-400 mb-3">Analisis Penguasaan 8 Unsur Intrinsik</h3>
+                  <div class="space-y-2.5">
+                    ${Object.entries(this.state.elementMastery).map(([elName, stat]) => {
+                      const pct = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 100;
+                      return `
+                        <div>
+                          <div class="flex justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-200 print-dark-text">${elName}</span>
+                            <span class="font-bold ${pct >= 70 ? 'text-emerald-400' : 'text-amber-400'}">${stat.total > 0 ? `${pct}% (${stat.correct}/${stat.total})` : 'Tereksplorasi'}</span>
+                          </div>
+                          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full ${pct >= 70 ? 'bg-gradient-to-r from-cyan-400 to-emerald-400' : 'bg-amber-400'}" style="width: ${pct}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Recommendations & Student Reflection -->
+                <div class="flex flex-col justify-between gap-4">
+                  <div class="bg-navy-900/80 border border-slate-700/80 rounded-2xl p-5">
+                    <h3 class="font-display text-sm font-bold uppercase tracking-wider text-gold-400 mb-2">Rekomendasi Tindak Lanjut</h3>
+                    ${weakElements.length > 0 ? `
+                      <p class="text-xs sm:text-sm text-slate-200 print-dark-text leading-relaxed">
+                        Kamu sudah berusaha sangat baik! Untuk meningkatkan penguasaanmu, pelajari kembali materi pada bagian: <strong class="text-amber-400">${weakElements.join(', ')}</strong>, lalu coba ulangi tantangan pada adegan terkait.
+                      </p>
+                    ` : `
+                      <p class="text-xs sm:text-sm text-emerald-200 print-dark-text leading-relaxed">
+                        Luar biasa! Kamu telah menguasai seluruh 8 unsur intrinsik teks narasi dengan sangat baik. Pertahankan kemampuan literasi dan analisis kritismu!
+                      </p>
+                    `}
+                  </div>
+
+                  <!-- Student Reflection Box -->
+                  <div class="bg-navy-900/80 border border-slate-700/80 rounded-2xl p-5">
+                    <label class="block font-display text-xs font-bold uppercase tracking-wider text-purple-300 mb-2">
+                      Refleksi Pembelajaran Siswa
+                    </label>
+                    <textarea id="student-reflection-input" rows="3" placeholder="Tuliskan hal paling menarik yang kamu pelajari hari ini tentang unsur intrinsik..."
+                      onchange="app.saveReflection(this.value)"
+                      class="w-full bg-navy-950 border border-slate-700 focus:border-cyan-400 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">${this.state.reflectionText || ''}</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-700/70">
+                <button onclick="app.resetAllProgress()" class="px-4 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">
+                  🔄 Reset & Main Ulang
+                </button>
+                <div class="flex flex-wrap gap-3">
+                  <button onclick="app.navigate('mission-map')" class="px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-slate-200 text-xs font-bold">
+                    🗺️ Kembali ke Peta Misi
+                  </button>
+                  <button onclick="window.print()" class="btn-3d btn-gold px-6 py-3 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <span>🖨️ Cetak / Simpan Laporan PDF</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      saveReflection(val) {
+        this.state.reflectionText = val;
+        this.saveState();
+        this.showToast('Refleksi pembelajaranmu tersimpan!', 'success');
+      }
+    }
+
+    // Initialize Application Safely on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      window.app = new DetectiveMPIApp();
+    });
+  </script>
+</body>
+</html>

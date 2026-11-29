@@ -1,0 +1,6 @@
+{
+  "name": "Detektif Cerita: Unsur Intrinsik & STEM Storyboard",
+  "description": "Media pembelajaran interaktif 3D Bahasa Indonesia SMP Kelas IX untuk penguatan 8 unsur intrinsik teks narasi dan game storyboard terintegrasi pendekatan STEM.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
